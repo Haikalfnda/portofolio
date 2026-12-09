@@ -25,70 +25,82 @@ const PAD_V = 0.062;
 const BG_RGB = [246 / 255, 251 / 255, 242 / 255];
 
 /*
-| Six editorial card palettes built strictly from the portfolio's own tokens
-| (forest green #00652c, ocean blue #006399, ink #181d17, and light paper tones).
-| Tonal variety between cards gives the 3D helix clear overlap separation.
+| Per-project editorial card palettes tuned to each project thumbnail's brand hue,
+| paired with high-contrast text and a bright gallery mat so dark thumbnails never
+| blend into the card surface.
 */
 const CARD_THEMES = [
     {
-        bg: '#FFFFFF',
-        border: '#B5C6B2',
-        ink: '#181D17',
-        muted: '#3F493F',
-        accent: '#00652C',
-        stack: '#006399',
-        rule: '#D5E1D2',
+        // 01 Bioskop Y2K: blush-lavender surface echoing magenta-rose & cosmic violet.
+        bg: '#F5ECF3',
+        border: '#DEC7D8',
+        ink: '#1E1324',
+        muted: '#533B5C',
+        accent: '#C21F5B',
+        stack: '#4B2E83',
+        rule: '#E3CFE0',
+        thumbMat: '#FFFFFF',
         motif: 'grid',
     },
     {
+        // 02 RuteX: deep midnight navy matching the dark-mode traffic UI + bright mat.
+        bg: '#1B254B',
+        border: '#313F75',
+        ink: '#FFFFFF',
+        muted: '#C3D0F5',
+        accent: '#7DD3FC',
+        stack: '#C7D2FE',
+        rule: 'rgba(199, 210, 254, 0.24)',
+        thumbMat: '#F4F7FF',
+        motif: 'bars',
+    },
+    {
+        // 03 CinemaVerse: cinema crimson red echoing its dark-red brand + bright mat.
+        bg: '#B41B22',
+        border: '#D1383F',
+        ink: '#FFFFFF',
+        muted: '#FFE1E3',
+        accent: '#FFE4E6',
+        stack: '#FFD8DB',
+        rule: 'rgba(255, 228, 230, 0.28)',
+        thumbMat: '#FFF8F8',
+        motif: 'frame',
+    },
+    {
+        // 04 FitTrack: crisp glacier cyan echoing the glowing aqua/blue mobile UI.
+        bg: '#E3F4F8',
+        border: '#A7D3DF',
+        ink: '#0E2233',
+        muted: '#335366',
+        accent: '#0A6C82',
+        stack: '#0E5A8A',
+        rule: '#C1E2EB',
+        thumbMat: '#FFFFFF',
+        motif: 'crosshair',
+    },
+    {
+        // 05 Placeholder card: portfolio deep ink charcoal.
         bg: '#181D17',
         border: '#2E382E',
         ink: '#F6FBF2',
         muted: '#B8C7B7',
         accent: '#86EFAC',
+        badgeInk: '#181D17',
         stack: '#B9E2FF',
         rule: '#2D372D',
-        motif: 'bars',
+        thumbMat: '#F6FBF2',
+        motif: 'badge',
     },
     {
+        // 06 Placeholder card: portfolio forest green.
         bg: '#00652C',
         border: '#197D44',
         ink: '#FFFFFF',
         muted: '#D3FFD5',
         accent: '#D3FFD5',
         stack: '#E2FBE4',
-        rule: 'rgba(211, 255, 213, 0.24)',
-        motif: 'frame',
-    },
-    {
-        bg: '#006399',
-        border: '#1B79AD',
-        ink: '#FFFFFF',
-        muted: '#CFE9FF',
-        accent: '#D8F0FF',
-        stack: '#E1F3FF',
-        rule: 'rgba(216, 240, 255, 0.26)',
-        motif: 'crosshair',
-    },
-    {
-        bg: '#EBF2E7',
-        border: '#BCCBB8',
-        ink: '#181D17',
-        muted: '#3F493F',
-        accent: '#181D17',
-        badgeInk: '#F6FBF2',
-        stack: '#00652C',
-        rule: '#C9D6C5',
-        motif: 'badge',
-    },
-    {
-        bg: '#1F2923',
-        border: '#34443A',
-        ink: '#F6FBF2',
-        muted: '#B9C8BE',
-        accent: '#9AD8FF',
-        stack: '#C6F6D5',
-        rule: '#314037',
+        rule: 'rgba(211, 255, 213, 0.28)',
+        thumbMat: '#F6FBF2',
         motif: 'wave',
     },
 ];
@@ -1081,18 +1093,31 @@ function renderEditorialCard(project, index, total, texW, texH, thumbnailImg = n
     g.textAlign = 'left';
 
     // Measure bottom typographic block first so the showcase zone fits cleanly above the rule.
-    g.font = '500 30px "IBM Plex Mono", ui-monospace, monospace';
-    const stackY = H - padBottom - 32;
+    const maxTextW = W - padX * 2;
+    let stackFontSize = 30;
+    g.font = `500 ${stackFontSize}px "IBM Plex Mono", ui-monospace, monospace`;
+    if (g.measureText(project.stack).width > maxTextW) {
+        stackFontSize = 24;
+        g.font = `500 ${stackFontSize}px "IBM Plex Mono", ui-monospace, monospace`;
+    }
+    const stackY = H - padBottom - stackFontSize - 2;
 
-    g.font = '600 84px "Space Grotesk", ui-sans-serif, system-ui, sans-serif';
-    const titleLines = wrapText(g, project.title, W - padX * 2);
-    const lineH = 92;
-    const titleBlockTop = stackY - 34 - titleLines.length * lineH;
-    const ruleY = titleBlockTop - 32;
+    let titleFontSize = 82;
+    let lineH = 90;
+    g.font = `600 ${titleFontSize}px "Space Grotesk", ui-sans-serif, system-ui, sans-serif`;
+    let titleLines = wrapText(g, project.title, maxTextW);
+    if (titleLines.length > 1) {
+        titleFontSize = 62;
+        lineH = 70;
+        g.font = `600 ${titleFontSize}px "Space Grotesk", ui-sans-serif, system-ui, sans-serif`;
+        titleLines = wrapText(g, project.title, maxTextW);
+    }
+    const titleBlockTop = stackY - 30 - titleLines.length * lineH;
+    const ruleY = titleBlockTop - 30;
 
     // Centerpiece: framed screenshot thumbnail when available, else geometric motif.
     if (thumbnailImg && (thumbnailImg.naturalWidth || thumbnailImg.width) > 0) {
-        drawCardThumbnail(g, thumbnailImg, theme, num, W, padX, 146, ruleY - 34);
+        drawCardThumbnail(g, thumbnailImg, theme, num, W, padX, 146, ruleY - 32);
     } else {
         drawCardMotif(g, theme, num, W, H, padX);
     }
@@ -1106,14 +1131,14 @@ function renderEditorialCard(project, index, total, texW, texH, thumbnailImg = n
     g.stroke();
 
     g.fillStyle = theme.ink;
-    g.font = '600 84px "Space Grotesk", ui-sans-serif, system-ui, sans-serif';
+    g.font = `600 ${titleFontSize}px "Space Grotesk", ui-sans-serif, system-ui, sans-serif`;
     let y = titleBlockTop;
     for (const line of titleLines) {
         g.fillText(line, padX, y);
         y += lineH;
     }
 
-    g.font = '500 30px "IBM Plex Mono", ui-monospace, monospace';
+    g.font = `500 ${stackFontSize}px "IBM Plex Mono", ui-monospace, monospace`;
     g.fillStyle = theme.stack;
     g.fillText(project.stack, padX, stackY);
 
@@ -1121,12 +1146,19 @@ function renderEditorialCard(project, index, total, texW, texH, thumbnailImg = n
 }
 
 function drawCardThumbnail(g, img, theme, num, W, padX, zoneTop, zoneBottom) {
-    const zoneH = Math.max(260, zoneBottom - zoneTop);
-    const thumbH = Math.min(Math.round(zoneH * 0.94), 500);
-    const thumbW = Math.min(Math.round(thumbH * 1.85), 980);
-    const thumbX = W - padX - thumbW;
-    const thumbY = Math.round(zoneTop + (zoneH - thumbH) * 0.5);
-    const radius = 18;
+    const zoneH = Math.max(250, zoneBottom - zoneTop);
+    const matPad = theme.thumbMat ? 10 : 0;
+    const outerH = Math.min(Math.round(zoneH * 0.94), 500);
+    const outerW = Math.min(Math.round(outerH * 1.85), 980);
+    const outerX = W - padX - outerW;
+    const outerY = Math.round(zoneTop + (zoneH - outerH) * 0.5);
+    const outerRadius = 18;
+
+    const thumbX = outerX + matPad;
+    const thumbY = outerY + matPad;
+    const thumbW = outerW - matPad * 2;
+    const thumbH = outerH - matPad * 2;
+    const innerRadius = Math.max(10, outerRadius - Math.round(matPad * 0.6));
 
     // Left column: sculptural index numeral + subtle accent rule paired with the thumbnail.
     g.save();
@@ -1134,7 +1166,7 @@ function drawCardThumbnail(g, img, theme, num, W, padX, zoneTop, zoneBottom) {
     g.textAlign = 'left';
     g.font = '600 248px "Space Grotesk", ui-sans-serif, system-ui, sans-serif';
     g.fillStyle = theme.accent;
-    const numY = Math.round(thumbY + Math.max(0, (thumbH - 250) * 0.28));
+    const numY = Math.round(outerY + Math.max(0, (outerH - 250) * 0.26));
     g.fillText(num, padX - 8, numY);
 
     g.fillStyle = theme.rule;
@@ -1143,25 +1175,25 @@ function drawCardThumbnail(g, img, theme, num, W, padX, zoneTop, zoneBottom) {
     g.fillRect(padX, numY + 258, 42, 5);
     g.restore();
 
-    // Right column: framed rounded HD thumbnail with subtle elevation and cover crop.
+    // Right column: elevated rounded frame (with optional light gallery mat for high separation).
     g.save();
-    drawRoundedRect(g, thumbX, thumbY, thumbW, thumbH, radius);
-    g.shadowColor = 'rgba(24, 29, 23, 0.16)';
+    drawRoundedRect(g, outerX, outerY, outerW, outerH, outerRadius);
+    g.shadowColor = 'rgba(24, 29, 23, 0.2)';
     g.shadowBlur = 28;
     g.shadowOffsetY = 10;
-    g.fillStyle = theme.bg;
+    g.fillStyle = theme.thumbMat || theme.bg;
     g.fill();
     g.restore();
 
     g.save();
-    drawRoundedRect(g, thumbX, thumbY, thumbW, thumbH, radius);
+    drawRoundedRect(g, thumbX, thumbY, thumbW, thumbH, innerRadius);
     g.clip();
     drawCoverImage(g, img, thumbX, thumbY, thumbW, thumbH);
     g.restore();
 
     g.save();
-    drawRoundedRect(g, thumbX, thumbY, thumbW, thumbH, radius);
-    g.strokeStyle = theme.border;
+    drawRoundedRect(g, outerX, outerY, outerW, outerH, outerRadius);
+    g.strokeStyle = theme.thumbMat ? 'rgba(24, 29, 23, 0.14)' : theme.border;
     g.lineWidth = 3;
     g.stroke();
     g.restore();

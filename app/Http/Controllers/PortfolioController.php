@@ -12,7 +12,8 @@ class PortfolioController extends Controller
             ->values()
             ->map(function (array $project, int $index) {
                 $path = $project['image'] ?? null;
-                $hasImage = $path && is_file(public_path($path));
+                $fullPath = $path ? public_path($path) : null;
+                $hasImage = $fullPath && is_file($fullPath);
 
                 return [
                     'number' => str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT),
@@ -20,7 +21,7 @@ class PortfolioController extends Controller
                     'year' => $project['year'],
                     'stack' => $project['stack'],
                     'description' => $project['description'],
-                    'image' => $hasImage ? asset($path) : null,
+                    'image' => $hasImage ? asset($path).'?v='.filemtime($fullPath) : null,
                 ];
             });
 
