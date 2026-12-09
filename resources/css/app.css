@@ -1,0 +1,123 @@
+@import 'tailwindcss';
+
+@source '../../storage/framework/views/*.php';
+
+/*
+| Design tokens carried over from the original Tailwind config.
+| Light theme only: the owner's design is built on the light green surface,
+| and the canvas cards are tuned against it.
+*/
+@theme {
+    --color-light-primary: #00652c;
+    --color-light-on-primary: #ffffff;
+    --color-light-primary-container: #15803d;
+    --color-light-on-primary-container: #d3ffd5;
+    --color-light-secondary: #006399;
+    --color-light-on-secondary: #ffffff;
+    --color-light-error: #ba1a1a;
+    --color-light-background: #f6fbf2;
+    --color-light-on-background: #181d17;
+    --color-light-surface: #f6fbf2;
+    --color-light-surface-container-lowest: #ffffff;
+    --color-light-surface-container-low: #f0f5ec;
+    --color-light-surface-container: #eaefe6;
+    --color-light-surface-container-high: #e4eae1;
+    --color-light-on-surface: #181d17;
+    --color-light-on-surface-variant: #3f493f;
+    --color-light-outline: #6f7a6e;
+    --color-light-outline-variant: #becabc;
+    --color-light-inverse-surface: #2c322c;
+
+    --radius-sm: 2px;
+    --radius-md: 4px;
+    --radius-lg: 8px;
+
+    --spacing-gutter-xs: 4px;
+    --spacing-gutter-sm: 8px;
+    --spacing-gutter-md: 16px;
+    --spacing-gutter-lg: 24px;
+    --spacing-gutter-xl: 32px;
+    --spacing-section: 64px;
+
+    --font-headline: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-label: 'IBM Plex Mono', ui-monospace, monospace;
+
+    --text-headline-md: 24px;
+    --text-headline-md--line-height: 30px;
+    --text-headline-md--letter-spacing: -0.3px;
+    --text-headline-md--font-weight: 500;
+    --text-title-lg: 20px;
+    --text-title-lg--line-height: 28px;
+    --text-title-lg--letter-spacing: -0.2px;
+    --text-title-lg--font-weight: 500;
+    --text-body-md: 14px;
+    --text-body-md--line-height: 22px;
+    --text-label-lg: 14px;
+    --text-label-lg--line-height: 20px;
+    --text-label-lg--font-weight: 500;
+    --text-label-md: 12px;
+    --text-label-md--line-height: 16px;
+    --text-label-md--letter-spacing: 0.4px;
+    --text-label-md--font-weight: 500;
+
+    --ease-state-change: ease-out;
+    --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@layer base {
+    a[href],
+    button:not(:disabled),
+    summary,
+    label[for] {
+        cursor: pointer;
+    }
+
+    button:disabled {
+        cursor: not-allowed;
+    }
+}
+
+/* One focus treatment for every control, including the canvas. */
+@utility focus-ring {
+    &:focus-visible {
+        outline: 2px solid var(--color-light-primary);
+        outline-offset: 2px;
+    }
+}
+
+#spiral-canvas {
+    touch-action: none;
+    cursor: grab;
+}
+
+#spiral-canvas:active {
+    cursor: grabbing;
+}
+
+#spiral-canvas:focus-visible {
+    outline: 2px solid var(--color-light-primary);
+    outline-offset: -6px;
+}
+
+/* Dialogs fade in so the jump from canvas to detail is not abrupt. */
+dialog[open] {
+    animation: dialog-in 240ms var(--ease-surface-enter);
+}
+
+dialog::backdrop {
+    background: color-mix(in oklab, var(--color-light-inverse-surface) 50%, transparent);
+}
+
+@keyframes dialog-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    dialog[open] {
+        animation: none;
+    }
+}
