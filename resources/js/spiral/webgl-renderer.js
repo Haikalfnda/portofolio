@@ -12,7 +12,6 @@ import {
     CARD_ARC,
     CARD_HEIGHT,
     CARD_TILT,
-    FOV,
     GLASS_MARGIN_X,
     GLASS_MARGIN_Y,
     MESH_COLUMNS,
@@ -113,7 +112,12 @@ export function createWebGLRenderer(canvas) {
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
             const aspect = view.width / Math.max(1, view.height);
-            gl.uniformMatrix4fv(uniforms.uProj, false, perspectiveMatrix(FOV, aspect, 0.5, 60.0));
+            gl.uniformMatrix4fv(uniforms.uProj, false, perspectiveMatrix(view.fov, aspect, 0.5, 60.0));
+            gl.uniform1f(uniforms.uRadius, view.radius);
+            gl.uniform1f(uniforms.uCardArc, view.cardArc);
+            gl.uniform1f(uniforms.uCardHeight, view.cardHeight);
+            gl.uniform1f(uniforms.uPitch, view.pitch);
+            gl.uniform1f(uniforms.uTiltFactor, view.tilt);
             gl.uniform1f(uniforms.uCamZ, view.cameraZ);
             gl.uniform1f(uniforms.uTime, motion.time);
             gl.uniform1f(uniforms.uSpinEnergy, motion.spinEnergy);

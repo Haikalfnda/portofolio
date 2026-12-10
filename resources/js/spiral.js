@@ -17,15 +17,13 @@ import { createCanvasRenderer } from './spiral/canvas-renderer.js';
 import {
     AUTO_SPEED,
     CARDS_EACH_SIDE,
-    CARD_STEP,
     CLICK_MAX_DISTANCE,
     DRAG_SPEED_X,
     DRAG_SPEED_Y,
     EASING,
-    MIN_CAMERA_DISTANCE,
     WHEEL_SPEED,
 } from './spiral/config.js';
-import { cameraDistanceFor, isPointOnCard } from './spiral/geometry.js';
+import { isPointOnCard, viewLayoutFor } from './spiral/geometry.js';
 import { openProject } from './spiral/project-modal.js';
 import { createWebGLRenderer } from './spiral/webgl-renderer.js';
 
@@ -83,7 +81,7 @@ export function initSpiral() {
         lastY: 0,
         hoveredSlot: null,
         visibleSlots: [],
-        view: { width: 1, height: 1, cameraZ: MIN_CAMERA_DISTANCE },
+        view: viewLayoutFor(1440, 900),
     };
 
     function resizeCanvas() {
@@ -94,7 +92,15 @@ export function initSpiral() {
         const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2.5);
         canvas.width = Math.round(width * dpr);
         canvas.height = Math.round(height * dpr);
-        state.view = { width, height, cameraZ: cameraDistanceFor(width, height) };
+        const prevStep = state.view.cardStep;
+        state.view = viewLayoutFor(width, height);
+        // Preserve the current card index when crossing between desktop and portrait mobile.
+        if (prevStep && prevStep !== state.view.cardStep) {
+            const ratio = state.view.cardStep / prevStep;
+            state.currentAngle *= ratio;
+            state.targetAngle *= ratio;
+            state.prevAngle *= ratio;
+        }
         renderer.resize(canvas.width, canvas.height, width, height, dpr);
     }
 
@@ -107,8 +113,9 @@ export function initSpiral() {
     }
 
     function stepCard(direction) {
-        const nextSlot = Math.round(state.targetAngle / CARD_STEP) + direction;
-        state.targetAngle = nextSlot * CARD_STEP;
+        const cardStep = state.view.cardStep;
+        const nextSlot = Math.round(state.targetAngle / cardStep) + direction;
+        state.targetAngle = nextSlot * cardStep;
         window.setTimeout(() => {
             const project = projects[state.activeIndex];
             if (!project) return;
@@ -143,7 +150,7 @@ export function initSpiral() {
         }
 
         const motion = updateSpinMotion(state, now);
-        const slots = buildVisibleSlots(state.currentAngle, projects.length);
+        const slots = buildVisibleSlots(state.currentAngle, state.view.cardStep, projects.length);
         state.visibleSlots = slots;
 
         const frontSlot = pickFrontSlot(slots);
@@ -304,12 +311,12 @@ function updateSpinMotion(state, now) {
 }
 
 // Builds the window of visible slots around the current angle, sorted back-to-front.
-function buildVisibleSlots(currentAngle, projectCount) {
-    const center = Math.round(currentAngle / CARD_STEP);
+function buildVisibleSlots(currentAngle, cardStep, projectCount) {
+    const center = Math.round(currentAngle / cardStep);
     const slots = [];
     for (let offset = -CARDS_EACH_SIDE; offset <= CARDS_EACH_SIDE; offset++) {
         const slotIndex = center + offset;
-        const angle = slotIndex * CARD_STEP - currentAngle;
+        const angle = slotIndex * cardStep - currentAngle;
         const projectIndex = ((slotIndex % projectCount) + projectCount) % projectCount;
         slots.push({
             projectIndex,

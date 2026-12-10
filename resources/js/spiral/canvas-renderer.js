@@ -3,7 +3,6 @@
 | Each card is drawn as thin vertical strips, each strip sheared to follow the
 | curve of the helix. No glass effect, but the layout matches the WebGL version.
 */
-import { CARD_ARC } from './config.js';
 import { projectCardPoint } from './geometry.js';
 
 const STRIPS_PER_CARD = 36;
@@ -44,8 +43,8 @@ function drawCurvedCard(ctx, source, cardAngle, view) {
     for (let s = 0; s < STRIPS_PER_CARD; s++) {
         const t0 = s / STRIPS_PER_CARD;
         const t1 = (s + 1) / STRIPS_PER_CARD;
-        const a0 = (t0 - 0.5) * CARD_ARC;
-        const a1 = (t1 - 0.5) * CARD_ARC;
+        const a0 = (t0 - 0.5) * view.cardArc;
+        const a1 = (t1 - 0.5) * view.cardArc;
 
         const topLeft = projectCardPoint(cardAngle, a0, 0.5, view);
         const topRight = projectCardPoint(cardAngle, a1, 0.5, view);

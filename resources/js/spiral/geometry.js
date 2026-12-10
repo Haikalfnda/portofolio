@@ -1,17 +1,59 @@
 /*
-| Camera and projection math shared by both renderers and by click hit-testing.
+| Camera, responsive layout, and projection math shared by both renderers and hit-testing.
 |
-| A "view" is { width, height, cameraZ }: the canvas size in CSS pixels and the
-| camera distance from the cylinder axis.
+| A "view" holds the canvas size in CSS pixels plus the active helix parameters
+| (desktop defaults on wide viewports, larger readable cards on portrait phones).
 */
-import { CARD_ARC, CARD_HEIGHT, CARD_TILT, FOV, MIN_CAMERA_DISTANCE, PITCH, RADIUS } from './config.js';
+import {
+    CARD_ARC,
+    CARD_ASPECT,
+    CARD_STEP,
+    CARD_TILT,
+    FOV,
+    MIN_CAMERA_DISTANCE,
+    MOBILE_LAYOUT,
+    PITCH,
+    RADIUS,
+} from './config.js';
 
-// Pull the camera back on narrow screens so the whole cylinder stays in frame.
-export function cameraDistanceFor(width, height) {
+function lerp(a, b, t) {
+    return a + (b - a) * t;
+}
+
+// Computes responsive spiral dimensions and camera distance for the current viewport.
+export function viewLayoutFor(width, height) {
     const aspect = Math.max(0.35, width / Math.max(1, height));
-    const tanHalfFov = Math.tan(FOV * 0.5);
-    const fitWidth = (RADIUS * 1.24) / (tanHalfFov * aspect) + RADIUS * 0.55;
-    return Math.max(MIN_CAMERA_DISTANCE, fitWidth);
+
+    // Blend smoothly from desktop (aspect >= 0.95) to portrait mobile (aspect <= 0.6).
+    const rawT = Math.max(0, Math.min(1, (0.95 - aspect) / 0.35));
+    const mobileT = rawT * rawT * (3 - 2 * rawT);
+
+    const radius = lerp(RADIUS, MOBILE_LAYOUT.radius, mobileT);
+    const cardArc = lerp(CARD_ARC, MOBILE_LAYOUT.cardArc, mobileT);
+    const cardStep = lerp(CARD_STEP, MOBILE_LAYOUT.cardStep, mobileT);
+    const pitch = lerp(PITCH, MOBILE_LAYOUT.pitch, mobileT);
+    const tilt = lerp(CARD_TILT, MOBILE_LAYOUT.tilt, mobileT);
+    const fov = lerp(FOV, MOBILE_LAYOUT.fov, mobileT);
+    const cardHeight = (radius * cardArc) / CARD_ASPECT;
+
+    const tanHalfFov = Math.tan(fov * 0.5);
+    // Keep the full cylinder diameter cleanly inside the viewport width with side breathing room.
+    const widthMargin = lerp(1.24, 1.12, mobileT);
+    const fitWidth = (radius * widthMargin) / (tanHalfFov * aspect) + radius * 0.48;
+    const cameraZ = Math.max(MIN_CAMERA_DISTANCE, fitWidth);
+
+    return {
+        width,
+        height,
+        cameraZ,
+        fov,
+        radius,
+        cardArc,
+        cardHeight,
+        cardStep,
+        pitch,
+        tilt,
+    };
 }
 
 // Standard column-major perspective matrix for WebGL.
@@ -30,26 +72,23 @@ export function perspectiveMatrix(fov, aspect, near, far) {
 /*
 | Screen position of one point on a card.
 |   cardAngle  where the card center sits on the helix
-|   localAngle offset across the card width (-CARD_ARC/2 .. +CARD_ARC/2)
+|   localAngle offset across the card width (-cardArc/2 .. +cardArc/2)
 |   v          offset across the card height (+0.5 top edge, -0.5 bottom edge)
 | Returns null when the point is behind the camera.
-|
-| This mirrors the vertex shader without the spin bend, which is close enough
-| for hit-testing and the Canvas2D fallback.
 */
 export function projectCardPoint(cardAngle, localAngle, v, view) {
     const theta = cardAngle + localAngle;
     const edgeCurl = Math.pow(Math.abs(Math.sin(theta)), 3.6);
-    const radius = RADIUS * (1.0 + edgeCurl * 0.038);
+    const radius = view.radius * (1.0 + edgeCurl * 0.038);
 
     const x = Math.sin(theta) * radius;
     const z = Math.cos(theta) * radius;
-    const y = -(cardAngle + localAngle * CARD_TILT) * PITCH + v * CARD_HEIGHT * (1.0 + edgeCurl * 0.34);
+    const y = -(cardAngle + localAngle * view.tilt) * view.pitch + v * view.cardHeight * (1.0 + edgeCurl * 0.34);
 
     const depth = view.cameraZ - z;
     if (depth <= 0.1) return null;
 
-    const f = 1.0 / Math.tan(FOV * 0.5);
+    const f = 1.0 / Math.tan(view.fov * 0.5);
     const aspect = view.width / Math.max(1, view.height);
     const ndcX = (x * (f / aspect)) / depth;
     const ndcY = (y * f) / depth;
@@ -64,8 +103,8 @@ export function projectCardPoint(cardAngle, localAngle, v, view) {
 export function isPointOnCard(px, py, cardAngle, view) {
     const slices = 8;
     for (let s = 0; s < slices; s++) {
-        const a0 = (s / slices - 0.5) * CARD_ARC;
-        const a1 = ((s + 1) / slices - 0.5) * CARD_ARC;
+        const a0 = (s / slices - 0.5) * view.cardArc;
+        const a1 = ((s + 1) / slices - 0.5) * view.cardArc;
         const topLeft = projectCardPoint(cardAngle, a0, 0.5, view);
         const topRight = projectCardPoint(cardAngle, a1, 0.5, view);
         const bottomRight = projectCardPoint(cardAngle, a1, -0.5, view);

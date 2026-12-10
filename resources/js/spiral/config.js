@@ -19,6 +19,16 @@ export const CARD_HEIGHT = (RADIUS * CARD_ARC) / CARD_ASPECT;
 export const FOV = (26 * Math.PI) / 180;
 export const MIN_CAMERA_DISTANCE = 13.8;
 
+// Portrait / mobile layout: tighter cylinder and wider card arc keep cards readable on phones
+export const MOBILE_LAYOUT = {
+    cardStep: 1.32,
+    radius: 1.85,
+    cardArc: 1.24,
+    pitch: 0.78,
+    tilt: 0.14,
+    fov: (30 * Math.PI) / 180,
+};
+
 // Card mesh: grid resolution, plus extra margin around the card for the glass rim
 export const MESH_COLUMNS = 56;
 export const MESH_ROWS = 8;
