@@ -24,7 +24,7 @@ export const MOBILE_LAYOUT = {
     cardStep: 1.32,
     radius: 1.85,
     cardArc: 1.24,
-    pitch: 0.78,
+    pitch: 0.62,
     tilt: 0.14,
     fov: (30 * Math.PI) / 180,
 };
