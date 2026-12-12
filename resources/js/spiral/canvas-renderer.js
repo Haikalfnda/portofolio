@@ -1,11 +1,11 @@
 /*
 | Canvas2D fallback, used only when WebGL is unavailable.
-| Each card is drawn as thin vertical strips, each strip sheared to follow the
-| curve of the helix. No glass effect, but the layout matches the WebGL version.
+| Draws each card as thin vertical image strips supporting both 3D Spiral Helix
+| and Reel Flux horizontal wave ribbon (plus the smooth morph between them).
 */
 import { projectCardPoint } from './geometry.js';
 
-const STRIPS_PER_CARD = 36;
+const STRIPS_PER_CARD = 40;
 
 export function createCanvasRenderer(canvas) {
     const ctx = canvas.getContext('2d');
@@ -25,30 +25,31 @@ export function createCanvasRenderer(canvas) {
             return sourceCanvas;
         },
 
-        render(slots, cards, view) {
+        render(slots, cards, view, motion) {
             ctx.clearRect(0, 0, view.width, view.height);
+            const morph = motion?.morph ?? 0;
             for (const slot of slots) {
                 const card = cards[slot.projectIndex];
                 if (!card?.canvas) continue;
                 ctx.save();
-                ctx.globalAlpha = slot.depth >= 0 ? 1 : 0.88;
-                drawCurvedCard(ctx, card.canvas, slot.angle, view);
+                ctx.globalAlpha = morph > 0.5 || slot.depth >= 0 ? 1 : 0.88;
+                drawCurvedCard(ctx, card.canvas, slot.angle, view, motion);
                 ctx.restore();
             }
         },
     };
 }
 
-function drawCurvedCard(ctx, source, cardAngle, view) {
+function drawCurvedCard(ctx, source, cardAngle, view, motion) {
     for (let s = 0; s < STRIPS_PER_CARD; s++) {
         const t0 = s / STRIPS_PER_CARD;
         const t1 = (s + 1) / STRIPS_PER_CARD;
-        const a0 = (t0 - 0.5) * view.cardArc;
-        const a1 = (t1 - 0.5) * view.cardArc;
+        const u0 = t0 - 0.5;
+        const u1 = t1 - 0.5;
 
-        const topLeft = projectCardPoint(cardAngle, a0, 0.5, view);
-        const topRight = projectCardPoint(cardAngle, a1, 0.5, view);
-        const bottomLeft = projectCardPoint(cardAngle, a0, -0.5, view);
+        const topLeft = projectCardPoint(cardAngle, u0, 0.5, view, motion);
+        const topRight = projectCardPoint(cardAngle, u1, 0.5, view, motion);
+        const bottomLeft = projectCardPoint(cardAngle, u0, -0.5, view, motion);
         if (!topLeft || !topRight || !bottomLeft) continue;
 
         const dx = topRight.x - topLeft.x;

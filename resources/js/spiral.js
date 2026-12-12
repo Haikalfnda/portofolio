@@ -1,14 +1,15 @@
 /*
-| Spiral gallery controller: loads project cards, tracks scroll/drag/keyboard
-| input, advances the animation loop, and hands drawing off to WebGL (or Canvas2D).
+| Home gallery controller: loads project cards, tracks scroll/drag/keyboard
+| input, smoothly morphs between 3D Liquid-Glass Spiral Helix and Reel Flux
+| horizontal wave ribbon, and hands drawing off to WebGL (or Canvas2D).
 |
 | Module map (resources/js/spiral/):
 |   config.js           helix dimensions, camera, and input constants
 |   themes.js           per-project color palettes and fallback motifs
-|   geometry.js         camera distance, perspective matrix, and hit-testing
-|   shaders.js          WebGL vertex + liquid-glass fragment shaders
+|   geometry.js         camera distance, perspective matrix, morph & hit-testing
+|   shaders.js          WebGL morphable vertex + liquid-glass / edge-flare fragment shaders
 |   webgl-renderer.js   WebGL2 / WebGL1 curved card renderer
-|   canvas-renderer.js  Canvas2D fallback when WebGL is unavailable
+|   canvas-renderer.js  Canvas2D image-strip fallback when WebGL is unavailable
 |   card-texture.js     offscreen HD editorial card + framed thumbnail drawer
 |   project-modal.js    project detail <dialog> wiring
 */
@@ -28,6 +29,9 @@ import { openProject } from './spiral/project-modal.js';
 import { createWebGLRenderer } from './spiral/webgl-renderer.js';
 
 export { openProject };
+
+const LAYOUT_STORAGE_KEY = 'portfolio-gallery-mode';
+const MORPH_DURATION_MS = 950;
 
 export function initSpiral() {
     const canvas = document.getElementById('spiral-canvas');
@@ -63,22 +67,40 @@ export function initSpiral() {
 
     const statusEl = document.getElementById('spiral-status');
     const motionBtn = document.getElementById('btn-toggle-motion');
+    const layoutBtn = document.getElementById('btn-toggle-layout');
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const savedMode = getSavedLayoutMode();
+
     const state = {
         autoRotate: !prefersReducedMotion,
+        layoutMode: savedMode, // 'spiral' | 'reel'
+        morph: savedMode === 'reel' ? 1 : 0, // 0 = 3D Spiral Helix, 1 = Reel Flux Ribbon
+        morphAnim: null,
         targetAngle: 0,
         currentAngle: 0,
         prevAngle: 0,
         signedSpin: 0,
         spinDirection: 1,
+        wavePhase: 0,
+        reelWaveAmp: 0,
         activeIndex: -1,
         isDragging: false,
         dragDistance: 0,
+        dragAngleVel: 0,
         lastX: 0,
         lastY: 0,
         hoveredSlot: null,
         visibleSlots: [],
+        lastMotion: {
+            time: 0,
+            spinEnergy: 0,
+            signedSpin: 0,
+            spinDirection: 1,
+            morph: savedMode === 'reel' ? 1 : 0,
+            wavePhase: 0,
+            reelWaveAmp: 0,
+        },
         view: viewLayoutFor(1440, 900),
     };
 
@@ -113,7 +135,7 @@ export function initSpiral() {
         state.targetAngle = nextSlot * cardStep;
         window.setTimeout(() => {
             const project = projects[state.activeIndex];
-            if (!project) return;
+            if (!project || !statusEl) return;
             const number = String(state.activeIndex + 1).padStart(2, '0');
             statusEl.textContent = `Proyek ${number} dari ${total}: ${project.title}`;
         }, 450);
@@ -122,9 +144,52 @@ export function initSpiral() {
     function setAutoRotate(enabled) {
         state.autoRotate = enabled;
         if (!motionBtn) return;
-        motionBtn.setAttribute('aria-label', enabled ? 'Jeda putaran galeri' : 'Putar galeri otomatis');
+        motionBtn.setAttribute('aria-label', enabled ? 'Jeda animasi galeri' : 'Putar animasi galeri');
         motionBtn.querySelector('[data-icon="pause"]')?.classList.toggle('hidden', !enabled);
         motionBtn.querySelector('[data-icon="play"]')?.classList.toggle('hidden', enabled);
+    }
+
+    function syncLayoutButton() {
+        if (!layoutBtn) return;
+        const isReel = state.layoutMode === 'reel';
+        layoutBtn.setAttribute('aria-pressed', String(isReel));
+        layoutBtn.setAttribute('aria-label', isReel ? 'Ganti ke animasi Spiral 3D' : 'Ganti ke animasi Reel Flux');
+        layoutBtn.querySelector('[data-layout-icon="reel"]')?.classList.toggle('hidden', isReel);
+        layoutBtn.querySelector('[data-layout-icon="spiral"]')?.classList.toggle('hidden', !isReel);
+        const labelEl = layoutBtn.querySelector('[data-layout-label]');
+        if (labelEl) {
+            labelEl.textContent = isReel ? 'Spiral 3D' : 'Reel Flux';
+        }
+    }
+
+    function setLayoutMode(nextMode, { animate = true } = {}) {
+        const normalized = nextMode === 'reel' ? 'reel' : 'spiral';
+        state.layoutMode = normalized;
+        saveLayoutMode(normalized);
+        syncLayoutButton();
+
+        const targetMorph = normalized === 'reel' ? 1 : 0;
+        if (!animate || prefersReducedMotion) {
+            state.morph = targetMorph;
+            state.morphAnim = null;
+        } else {
+            state.morphAnim = {
+                from: state.morph,
+                to: targetMorph,
+                startedAt: performance.now(),
+                durationMs: MORPH_DURATION_MS,
+            };
+            // Center the active card smoothly and send a gentle wave pulse as cards uncoil onto Reel Flux.
+            const nearestSlot = Math.round(state.currentAngle / state.view.cardStep);
+            state.targetAngle = nearestSlot * state.view.cardStep;
+            if (normalized === 'reel') {
+                state.reelWaveAmp = Math.max(state.reelWaveAmp, 0.34);
+            }
+        }
+
+        if (statusEl) {
+            statusEl.textContent = normalized === 'reel' ? 'Animasi galeri: Reel Flux' : 'Animasi galeri: Spiral 3D';
+        }
     }
 
     function hitTest(clientX, clientY) {
@@ -134,19 +199,36 @@ export function initSpiral() {
         // Visible slots are sorted back-to-front, so iterate in reverse to pick the top card.
         for (let i = state.visibleSlots.length - 1; i >= 0; i--) {
             const slot = state.visibleSlots[i];
-            if (isPointOnCard(px, py, slot.angle, state.view)) return slot;
+            if (isPointOnCard(px, py, slot.angle, state.view, state.lastMotion)) return slot;
         }
         return null;
     }
 
     function drawFrame(now) {
-        if (!state.isDragging) {
-            if (state.autoRotate) state.targetAngle += AUTO_SPEED;
-            state.currentAngle += (state.targetAngle - state.currentAngle) * EASING;
+        // Advance smooth Spiral <-> Reel Flux morph transition.
+        if (state.morphAnim) {
+            const elapsed = now - state.morphAnim.startedAt;
+            const t = Math.max(0, Math.min(1, elapsed / state.morphAnim.durationMs));
+            state.morph = lerp(state.morphAnim.from, state.morphAnim.to, easeInOutCubic(t));
+            if (t >= 1) {
+                state.morph = state.morphAnim.to;
+                state.morphAnim = null;
+            }
         }
 
-        const motion = updateSpinMotion(state, now);
-        const slots = buildVisibleSlots(state.currentAngle, state.view.cardStep, projects.length);
+        if (!state.isDragging) {
+            if (state.autoRotate && !state.morphAnim) {
+                const autoStep = lerp(AUTO_SPEED, AUTO_SPEED * 0.56, state.morph);
+                state.targetAngle += autoStep;
+            }
+            const settle = lerp(EASING, 0.095, state.morph);
+            state.currentAngle += (state.targetAngle - state.currentAngle) * settle;
+        }
+
+        const motion = updateSpinMotion(state, now, prefersReducedMotion);
+        state.lastMotion = motion;
+
+        const slots = buildVisibleSlots(state.currentAngle, state.view.cardStep, projects.length, state.morph);
         state.visibleSlots = slots;
 
         const frontSlot = pickFrontSlot(slots);
@@ -156,14 +238,17 @@ export function initSpiral() {
         requestAnimationFrame(drawFrame);
     }
 
-    // Footer pause/play control
+    // Footer controls
     setAutoRotate(state.autoRotate);
+    syncLayoutButton();
     motionBtn?.addEventListener('click', () => setAutoRotate(!state.autoRotate));
+    layoutBtn?.addEventListener('click', () => setLayoutMode(state.layoutMode === 'reel' ? 'spiral' : 'reel'));
 
     // Pointer drag + click-to-open
     canvas.addEventListener('pointerdown', (e) => {
         state.isDragging = true;
         state.dragDistance = 0;
+        state.dragAngleVel = 0;
         state.lastX = e.clientX;
         state.lastY = e.clientY;
         canvas.style.cursor = 'grabbing';
@@ -181,8 +266,17 @@ export function initSpiral() {
         state.dragDistance += Math.hypot(dx, dy);
         state.lastX = e.clientX;
         state.lastY = e.clientY;
-        state.currentAngle -= dx * DRAG_SPEED_X + dy * DRAG_SPEED_Y;
+
+        // Match 1:1 horizontal pixel tracking on Reel Flux while preserving 3D drag feel on Spiral.
+        const pxPerReelSlot = (state.view.reelStepX / Math.max(0.001, state.view.worldHalfW * 2)) * state.view.width;
+        const reelDragX = state.view.cardStep / Math.max(120, pxPerReelSlot);
+        const dragSpeedX = lerp(DRAG_SPEED_X, reelDragX, state.morph);
+        const dragSpeedY = lerp(DRAG_SPEED_Y, 0, state.morph);
+
+        const angleDelta = -(dx * dragSpeedX + dy * dragSpeedY);
+        state.currentAngle += angleDelta;
         state.targetAngle = state.currentAngle;
+        state.dragAngleVel = state.dragAngleVel * 0.55 + angleDelta * 0.45;
     });
 
     canvas.addEventListener('pointerup', (e) => {
@@ -193,6 +287,9 @@ export function initSpiral() {
         if (state.dragDistance < CLICK_MAX_DISTANCE) {
             const index = hit ? hit.projectIndex : state.activeIndex;
             if (index >= 0) openProject(projects[index], index, total);
+        } else if (state.morph > 0.35) {
+            // Inertial coast on Reel Flux flick so the sine wave ripples and gradually settles flat.
+            state.targetAngle = state.currentAngle + state.dragAngleVel * 8.5;
         }
     });
 
@@ -208,13 +305,14 @@ export function initSpiral() {
         }
     });
 
-    // Mouse wheel + keyboard arrows
+    // Mouse wheel (both vertical and horizontal) + keyboard arrows
     canvas.addEventListener(
         'wheel',
         (e) => {
             e.preventDefault();
             const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-            state.targetAngle += delta * WHEEL_SPEED;
+            const wheelScale = lerp(WHEEL_SPEED, WHEEL_SPEED * 1.18, state.morph);
+            state.targetAngle += delta * wheelScale;
         },
         { passive: false },
     );
@@ -230,6 +328,22 @@ export function initSpiral() {
     resizeCanvas();
     loadingEl?.classList.add('hidden');
     requestAnimationFrame(drawFrame);
+}
+
+function getSavedLayoutMode() {
+    try {
+        return window.localStorage.getItem(LAYOUT_STORAGE_KEY) === 'reel' ? 'reel' : 'spiral';
+    } catch {
+        return 'spiral';
+    }
+}
+
+function saveLayoutMode(mode) {
+    try {
+        window.localStorage.setItem(LAYOUT_STORAGE_KEY, mode);
+    } catch {
+        // Storage may be unavailable in restricted contexts.
+    }
 }
 
 function parseProjects(rawJson) {
@@ -280,8 +394,8 @@ function loadProjectCards(projects, total, renderer) {
     return cards;
 }
 
-// Computes smoothed signed velocity so upward/downward rotation bends the liquid glass directionally.
-function updateSpinMotion(state, now) {
+// Computes smoothed velocity for both Spiral liquid-glass bending and Reel Flux speed-reactive sine wave.
+function updateSpinMotion(state, now, prefersReducedMotion) {
     const delta = state.currentAngle - state.prevAngle;
     state.prevAngle = state.currentAngle;
 
@@ -295,33 +409,53 @@ function updateSpinMotion(state, now) {
     const ease = Math.abs(target) > Math.abs(state.signedSpin) ? 0.2 : 0.075;
     state.signedSpin += (target - state.signedSpin) * ease;
 
+    // Reel Flux shared speed-reactive sine wave: surges during drag/wheel, settles flat when still.
+    if (prefersReducedMotion) {
+        state.reelWaveAmp = 0;
+    } else {
+        const slotVel = delta / Math.max(0.001, state.view.cardStep);
+        const targetWave = Math.min(1.35, Math.abs(slotVel) * 34);
+        const waveEase = targetWave > state.reelWaveAmp ? 0.22 : 0.068;
+        state.reelWaveAmp += (targetWave - state.reelWaveAmp) * waveEase;
+        if (state.reelWaveAmp < 0.0008 && targetWave < 0.0008) {
+            state.reelWaveAmp = 0;
+        }
+        state.wavePhase += delta * 2.5 + (state.autoRotate && !state.isDragging ? 0.012 : 0);
+    }
+
     return {
         time: (now || 0) * 0.001,
         spinEnergy: Math.abs(state.signedSpin),
         signedSpin: state.signedSpin,
         spinDirection: state.spinDirection,
+        morph: state.morph,
+        wavePhase: state.wavePhase,
+        reelWaveAmp: state.reelWaveAmp,
     };
 }
 
 // Builds the window of visible slots around the current angle, sorted back-to-front.
-function buildVisibleSlots(currentAngle, cardStep, projectCount) {
+function buildVisibleSlots(currentAngle, cardStep, projectCount, morph) {
     const center = Math.round(currentAngle / cardStep);
     const slots = [];
     for (let offset = -CARDS_EACH_SIDE; offset <= CARDS_EACH_SIDE; offset++) {
         const slotIndex = center + offset;
         const angle = slotIndex * cardStep - currentAngle;
         const projectIndex = ((slotIndex % projectCount) + projectCount) % projectCount;
+        const spiralDepth = Math.cos(angle);
+        const reelOrder = -Math.abs(offset);
         slots.push({
             projectIndex,
             angle,
-            depth: Math.cos(angle),
+            depth: spiralDepth,
+            sortKey: lerp(spiralDepth, reelOrder, morph),
         });
     }
-    slots.sort((a, b) => a.depth - b.depth);
+    slots.sort((a, b) => a.sortKey - b.sortKey);
     return slots;
 }
 
-// Picks the card closest to front-center so the footer counter stays synced with the spiral.
+// Picks the card closest to front-center so the active index stays synced across both modes.
 function pickFrontSlot(slots) {
     let best = slots[0];
     let bestScore = -Infinity;
@@ -333,4 +467,12 @@ function pickFrontSlot(slots) {
         }
     }
     return best;
+}
+
+function lerp(a, b, t) {
+    return a + (b - a) * t;
+}
+
+function easeInOutCubic(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }

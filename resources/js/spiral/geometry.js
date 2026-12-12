@@ -1,8 +1,8 @@
 /*
 | Camera, responsive layout, and projection math shared by both renderers and hit-testing.
 |
-| A "view" holds the canvas size in CSS pixels plus the active helix parameters
-| (desktop defaults on wide viewports, larger readable cards on portrait phones).
+| A "view" holds the canvas size in CSS pixels plus BOTH the 3D Spiral Helix and
+| Reel Flux horizontal ribbon dimensions so cards morph continuously between modes.
 */
 import {
     CARD_ARC,
@@ -20,12 +20,21 @@ function lerp(a, b, t) {
     return a + (b - a) * t;
 }
 
-// Computes responsive spiral dimensions and camera distance for the current viewport.
+function clamp(v, min, max) {
+    return Math.max(min, Math.min(max, v));
+}
+
+function smoothstep(edge0, edge1, x) {
+    const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+    return t * t * (3 - 2 * t);
+}
+
+// Computes responsive spiral + Reel Flux dimensions and camera distance for the current viewport.
 export function viewLayoutFor(width, height) {
     const aspect = Math.max(0.35, width / Math.max(1, height));
 
     // Blend smoothly from desktop (aspect >= 0.95) to portrait mobile (aspect <= 0.6).
-    const rawT = Math.max(0, Math.min(1, (0.95 - aspect) / 0.35));
+    const rawT = clamp((0.95 - aspect) / 0.35, 0, 1);
     const mobileT = rawT * rawT * (3 - 2 * rawT);
 
     const radius = lerp(RADIUS, MOBILE_LAYOUT.radius, mobileT);
@@ -42,6 +51,17 @@ export function viewLayoutFor(width, height) {
     const fitWidth = (radius * widthMargin) / (tanHalfFov * aspect) + radius * 0.48;
     const cameraZ = Math.max(MIN_CAMERA_DISTANCE, fitWidth);
 
+    // Reel Flux horizontal ribbon proportions at z = 0 (42% width, 5:3 ratio, ~9px gap on desktop).
+    const worldHalfH = cameraZ * tanHalfFov;
+    const worldHalfW = worldHalfH * aspect;
+    const worldW = worldHalfW * 2;
+    const reelCardWidth = worldW * lerp(0.42, 0.74, mobileT);
+    const reelCardHeight = Math.min(reelCardWidth / 1.66, worldHalfH * lerp(1.06, 0.92, mobileT));
+    const reelGap = worldW * Math.max(9 / Math.max(width, 320), 0.007);
+    const reelStepX = reelCardWidth + reelGap;
+    // Edge flare starts just past the center card gap (26% edge zone on desktop -> 0.48).
+    const reelEdgeStart = lerp(0.48, 0.76, mobileT);
+
     return {
         width,
         height,
@@ -53,6 +73,11 @@ export function viewLayoutFor(width, height) {
         cardStep,
         pitch,
         tilt,
+        worldHalfW,
+        reelCardWidth,
+        reelCardHeight,
+        reelStepX,
+        reelEdgeStart,
     };
 }
 
@@ -70,20 +95,42 @@ export function perspectiveMatrix(fov, aspect, near, far) {
 }
 
 /*
-| Screen position of one point on a card.
+| Screen position of one point on a card, supporting smooth morphing between
+| 3D Spiral Helix (morph = 0) and Reel Flux Horizontal Ribbon (morph = 1).
 |   cardAngle  where the card center sits on the helix
-|   localAngle offset across the card width (-cardArc/2 .. +cardArc/2)
-|   v          offset across the card height (+0.5 top edge, -0.5 bottom edge)
+|   uNorm      offset across card width (-0.5 left .. +0.5 right)
+|   v          offset across card height (+0.5 top .. -0.5 bottom)
 | Returns null when the point is behind the camera.
 */
-export function projectCardPoint(cardAngle, localAngle, v, view) {
+export function projectCardPoint(cardAngle, uNorm, v, view, motion = null) {
+    const morph = motion?.morph ?? 0;
+    const wavePhase = motion?.wavePhase ?? 0;
+    const reelWaveAmp = motion?.reelWaveAmp ?? 0;
+
+    // 1. Spiral Helix coordinates
+    const localAngle = uNorm * view.cardArc;
     const theta = cardAngle + localAngle;
     const edgeCurl = Math.pow(Math.abs(Math.sin(theta)), 3.6);
-    const radius = view.radius * (1.0 + edgeCurl * 0.038);
+    const spiralRadius = view.radius * (1.0 + edgeCurl * 0.038);
+    const sx = Math.sin(theta) * spiralRadius;
+    const sz = Math.cos(theta) * spiralRadius;
+    const sy = -(cardAngle + localAngle * view.tilt) * view.pitch + v * view.cardHeight * (1.0 + edgeCurl * 0.34);
 
-    const x = Math.sin(theta) * radius;
-    const z = Math.cos(theta) * radius;
-    const y = -(cardAngle + localAngle * view.tilt) * view.pitch + v * view.cardHeight * (1.0 + edgeCurl * 0.34);
+    // 2. Reel Flux horizontal ribbon coordinates
+    const slotOffset = cardAngle / Math.max(view.cardStep, 0.001);
+    const rx = slotOffset * view.reelStepX + uNorm * view.reelCardWidth;
+    const uScreen = rx / Math.max(view.worldHalfW, 0.001);
+    const edgeT = clamp((Math.abs(uScreen) - view.reelEdgeStart) / Math.max(1.0 - view.reelEdgeStart, 0.05), 0, 1);
+    const reelFlare = Math.pow(edgeT, 2.15) * 1.12;
+    const waveY = Math.sin(uScreen * 3.45 - wavePhase) * reelWaveAmp * view.reelCardHeight * 0.46;
+    const ry = waveY + v * view.reelCardHeight * (1.0 + reelFlare);
+    const rz = -Math.abs(slotOffset) * 0.002;
+
+    // 3. Smooth morph interpolation (matches vertex shader)
+    const midArc = Math.sin(morph * Math.PI) * 0.55 * (1.0 - smoothstep(0.0, 3.0, Math.abs(slotOffset)));
+    const x = lerp(sx, rx, morph);
+    const y = lerp(sy, ry, morph);
+    const z = lerp(sz, rz, morph) + midArc;
 
     const depth = view.cameraZ - z;
     if (depth <= 0.1) return null;
@@ -100,15 +147,15 @@ export function projectCardPoint(cardAngle, localAngle, v, view) {
 }
 
 // True when the screen point (px, py) lands on the card centered at cardAngle.
-export function isPointOnCard(px, py, cardAngle, view) {
+export function isPointOnCard(px, py, cardAngle, view, motion = null) {
     const slices = 8;
     for (let s = 0; s < slices; s++) {
-        const a0 = (s / slices - 0.5) * view.cardArc;
-        const a1 = ((s + 1) / slices - 0.5) * view.cardArc;
-        const topLeft = projectCardPoint(cardAngle, a0, 0.5, view);
-        const topRight = projectCardPoint(cardAngle, a1, 0.5, view);
-        const bottomRight = projectCardPoint(cardAngle, a1, -0.5, view);
-        const bottomLeft = projectCardPoint(cardAngle, a0, -0.5, view);
+        const u0 = s / slices - 0.5;
+        const u1 = (s + 1) / slices - 0.5;
+        const topLeft = projectCardPoint(cardAngle, u0, 0.5, view, motion);
+        const topRight = projectCardPoint(cardAngle, u1, 0.5, view, motion);
+        const bottomRight = projectCardPoint(cardAngle, u1, -0.5, view, motion);
+        const bottomLeft = projectCardPoint(cardAngle, u0, -0.5, view, motion);
         if (!topLeft || !topRight || !bottomRight || !bottomLeft) continue;
 
         if (

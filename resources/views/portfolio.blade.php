@@ -16,7 +16,7 @@
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-light-surface font-body text-light-on-surface antialiased selection:bg-light-primary-container selection:text-light-on-primary-container">
+<body class="bg-light-surface font-body text-light-on-surface antialiased transition-colors duration-300 selection:bg-light-primary-container selection:text-light-on-primary-container">
     <div class="relative flex min-h-dvh flex-col justify-between overflow-hidden">
 
         {{-- Spiral gallery. The canvas is pointer-only decoration of the same data;
@@ -92,19 +92,34 @@
             </p>
         </header>
 
-        <footer class="pointer-events-none relative z-20 flex items-center justify-between gap-gutter-sm px-gutter-md pb-[max(16px,env(safe-area-inset-bottom))] sm:gap-gutter-md sm:px-gutter-xl sm:pb-gutter-lg">
+        <footer class="pointer-events-none relative z-20 flex items-center justify-between gap-gutter-xs px-gutter-md pb-[max(16px,env(safe-area-inset-bottom))] sm:gap-gutter-md sm:px-gutter-xl sm:pb-gutter-lg">
             <button id="btn-open-about" type="button" data-open-dialog="about-modal"
-                class="focus-ring group pointer-events-auto inline-flex min-h-11 items-center gap-gutter-xs rounded border border-light-outline-variant/65 bg-light-surface/95 px-gutter-md text-light-on-surface-variant transition-colors duration-120 ease-state-change hover:text-light-primary active:translate-y-px sm:border-transparent sm:bg-light-surface/90 sm:px-gutter-sm">
+                class="focus-ring group pointer-events-auto inline-flex min-h-11 items-center gap-gutter-xs rounded border border-light-outline-variant/65 bg-light-surface/95 px-3 text-light-on-surface-variant transition-colors duration-120 ease-state-change hover:text-light-primary active:translate-y-px sm:border-transparent sm:bg-light-surface/90 sm:px-gutter-sm">
                 <span class="inline-block size-1.5 border border-current transition-colors duration-120 group-hover:bg-current" aria-hidden="true"></span>
-                <span class="font-label text-label-md uppercase">Tentang</span>
+                <span class="font-label text-[11px] uppercase sm:text-label-md">Tentang</span>
             </button>
 
-            <div class="pointer-events-auto inline-flex items-center gap-gutter-xs" role="group" aria-label="Kontrol galeri dan tema">
+            <div class="pointer-events-auto inline-flex items-center gap-gutter-xs" role="group" aria-label="Kontrol galeri, animasi, dan tema">
                 @if ($projects->isNotEmpty())
-                    <button id="btn-toggle-motion" type="button" aria-label="Jeda putaran galeri"
-                        class="focus-ring inline-flex size-11 items-center justify-center rounded border border-light-outline-variant/65 bg-light-surface/95 text-light-on-surface-variant transition-colors duration-120 ease-state-change hover:border-light-outline hover:bg-light-surface-container hover:text-light-primary active:translate-y-px sm:border-light-outline-variant/50 sm:bg-light-surface/90">
+                    <button id="btn-toggle-motion" type="button" aria-label="Jeda animasi galeri"
+                        class="focus-ring inline-flex size-11 shrink-0 items-center justify-center rounded border border-light-outline-variant/65 bg-light-surface/95 text-light-on-surface-variant transition-colors duration-120 ease-state-change hover:border-light-outline hover:bg-light-surface-container hover:text-light-primary active:translate-y-px sm:border-light-outline-variant/50 sm:bg-light-surface/90">
                         <svg data-icon="pause" class="size-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="4" y="3" width="2.5" height="10" /><rect x="9.5" y="3" width="2.5" height="10" /></svg>
                         <svg data-icon="play" class="hidden size-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 3l8 5-8 5z" /></svg>
+                    </button>
+
+                    <button id="btn-toggle-layout" type="button" aria-label="Ganti ke animasi Reel Flux" aria-pressed="false"
+                        class="focus-ring inline-flex size-11 shrink-0 items-center justify-center gap-gutter-xs rounded border border-light-outline-variant/65 bg-light-surface/95 text-light-on-surface-variant transition-colors duration-120 ease-state-change hover:border-light-outline hover:bg-light-surface-container hover:text-light-primary active:translate-y-px sm:w-auto sm:border-light-outline-variant/50 sm:bg-light-surface/90 sm:px-3.5">
+                        {{-- Ribbon wave icon (shown in Spiral mode to switch to Reel Flux) --}}
+                        <svg data-layout-icon="reel" class="size-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M1.5 5.5c2.2 1.2 4.3 1.2 6.5 0s4.3-1.2 6.5 0v5c-2.2-1.2-4.3-1.2-6.5 0s-4.3 1.2-6.5 0v-5Z" />
+                            <path d="M5.8 6.2v4.3M10.2 5.4v4.3" />
+                        </svg>
+                        {{-- 3D Spiral helix icon (shown in Reel Flux mode to switch back to Spiral 3D) --}}
+                        <svg data-layout-icon="spiral" class="hidden size-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <ellipse cx="8" cy="4.2" rx="5.2" ry="2" />
+                            <path d="M2.8 4.2c0 2.6 10.4 2.6 10.4 5.2s-10.4 2.6-10.4 2.4" />
+                            <ellipse cx="8" cy="11.8" rx="5.2" ry="2" />
+                        </svg>
                     </button>
                 @endif
 
@@ -121,8 +136,8 @@
             </div>
 
             <button id="btn-open-contact" type="button" data-open-dialog="contact-modal"
-                class="focus-ring group pointer-events-auto inline-flex min-h-11 items-center gap-gutter-xs rounded border border-light-outline-variant/65 bg-light-surface/95 px-gutter-md text-light-on-surface-variant transition-colors duration-120 ease-state-change hover:text-light-primary active:translate-y-px sm:border-transparent sm:bg-light-surface/90 sm:px-gutter-sm">
-                <span class="font-label text-label-md uppercase">Kontak</span>
+                class="focus-ring group pointer-events-auto inline-flex min-h-11 items-center gap-gutter-xs rounded border border-light-outline-variant/65 bg-light-surface/95 px-3 text-light-on-surface-variant transition-colors duration-120 ease-state-change hover:text-light-primary active:translate-y-px sm:border-transparent sm:bg-light-surface/90 sm:px-gutter-sm">
+                <span class="font-label text-[11px] uppercase sm:text-label-md">Kontak</span>
                 <span class="inline-block size-1.5 border border-current transition-colors duration-120 group-hover:bg-current" aria-hidden="true"></span>
             </button>
         </footer>
