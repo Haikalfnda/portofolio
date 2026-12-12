@@ -72,13 +72,18 @@ function drawHeader(ctx, theme, number, total, year) {
 
 function measureFooter(ctx, project) {
     const maxWidth = CARD_W - PAD_X * 2;
+    const stackMaxWidth = maxWidth - 270;
 
     let stackSize = 30;
     ctx.font = `500 ${stackSize}px ${FONT_MONO}`;
-    if (ctx.measureText(project.stack).width > maxWidth) {
+    if (ctx.measureText(project.stack).width > stackMaxWidth) {
         stackSize = 24;
+        ctx.font = `500 ${stackSize}px ${FONT_MONO}`;
     }
-    const stackY = CARD_H - PAD_BOTTOM - stackSize - 2;
+    if (ctx.measureText(project.stack).width > stackMaxWidth) {
+        stackSize = 21;
+    }
+    const stackY = CARD_H - PAD_BOTTOM - Math.max(stackSize, 26) - 2;
 
     let titleSize = 82;
     let lineHeight = 90;
@@ -123,6 +128,28 @@ function drawFooter(ctx, theme, project, footer) {
     ctx.font = `500 ${footer.stackSize}px ${FONT_MONO}`;
     ctx.fillStyle = theme.stack;
     ctx.fillText(project.stack, PAD_X, footer.stackY);
+
+    // Subtle right-aligned "VIEW DETAIL" action pill on the card footer row.
+    const pillLabel = 'VIEW DETAIL';
+    ctx.save();
+    ctx.font = `500 22px ${FONT_MONO}`;
+    const pillTextW = ctx.measureText(pillLabel).width;
+    const pillPadX = 22;
+    const pillW = pillTextW + pillPadX * 2;
+    const pillH = 44;
+    const pillX = CARD_W - PAD_X - pillW;
+    const pillY = footer.stackY + footer.stackSize / 2 - pillH / 2;
+
+    traceRoundedRect(ctx, pillX, pillY, pillW, pillH, 8);
+    ctx.strokeStyle = theme.accent;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.fillStyle = theme.accent;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(pillLabel, pillX + pillW / 2, pillY + pillH / 2 + 1);
+    ctx.restore();
 }
 
 // Left: oversized index number. Right: framed HD thumbnail with optional light mat.

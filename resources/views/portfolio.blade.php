@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Haikalfnda</title>
     <meta name="description" content="{{ $owner['bio'] }}">
+    <script>
+        try {
+            const savedTheme = localStorage.getItem('portfolio-theme');
+            if (savedTheme === 'dark' || savedTheme === 'light') {
+                document.documentElement.dataset.theme = savedTheme;
+            }
+        } catch {}
+    </script>
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -38,6 +46,7 @@
                                     <p class="font-headline text-headline-md text-light-on-surface">{{ $project['title'] }}</p>
                                     <p class="font-label text-label-md text-light-secondary">{{ $project['stack'] }}</p>
                                     <p class="pt-gutter-xs font-body text-body-md text-light-on-surface-variant">{{ $project['description'] }}</p>
+                                    <a href="{{ $project['url'] }}" class="mt-gutter-sm inline-flex min-h-11 items-center font-label text-label-md text-light-primary underline-offset-4 hover:underline">View Detail</a>
                                 </li>
                             @endforeach
                         </ol>
@@ -60,6 +69,7 @@
                                 <span class="font-label text-label-md text-light-primary">{{ $project['number'] }} / {{ $total }}</span>
                                 <p class="font-headline text-headline-md">{{ $project['title'] }}</p>
                                 <p class="font-label text-label-md text-light-secondary">{{ $project['stack'] }}</p>
+                                <a href="{{ $project['url'] }}" class="mt-gutter-xs inline-flex min-h-11 items-center font-label text-label-md text-light-primary underline-offset-4 hover:underline">View Detail</a>
                             </li>
                         @endforeach
                     </ol>
@@ -76,10 +86,24 @@
 
             <span class="hidden font-label text-label-md text-light-on-surface-variant sm:inline" aria-hidden="true">+</span>
 
-            <p class="pointer-events-auto flex shrink-0 items-center gap-gutter-xs rounded border border-light-outline-variant/60 bg-light-surface/92 px-gutter-sm py-1 text-right font-label text-[11px] leading-4 text-light-on-surface-variant uppercase whitespace-nowrap sm:rounded-sm sm:border-transparent sm:bg-light-surface/90 sm:px-gutter-xs sm:py-0.5 sm:text-label-md">
-                <span>{{ $owner['header_note'] }}</span>
-                <span class="inline-block size-1.5 shrink-0 border border-light-on-surface-variant" aria-hidden="true"></span>
-            </p>
+            <div class="pointer-events-auto flex shrink-0 items-center gap-gutter-xs sm:gap-gutter-sm">
+                <p class="flex shrink-0 items-center gap-gutter-xs rounded border border-light-outline-variant/60 bg-light-surface/92 px-gutter-sm py-1 text-right font-label text-[11px] leading-4 text-light-on-surface-variant uppercase whitespace-nowrap sm:rounded-sm sm:border-transparent sm:bg-light-surface/90 sm:px-gutter-xs sm:py-0.5 sm:text-label-md">
+                    <span class="hidden sm:inline">{{ $owner['header_note'] }}</span>
+                    <span class="sm:hidden">N° {{ $total }}</span>
+                    <span class="inline-block size-1.5 shrink-0 border border-light-on-surface-variant" aria-hidden="true"></span>
+                </p>
+
+                <button id="btn-theme-toggle" type="button" data-theme-toggle aria-label="Ganti ke tema gelap" aria-pressed="false"
+                    class="focus-ring inline-flex size-11 shrink-0 items-center justify-center rounded border border-light-outline-variant/65 bg-light-surface/95 text-light-on-surface-variant transition-colors duration-120 ease-state-change hover:border-light-outline hover:bg-light-surface-container hover:text-light-primary active:translate-y-px sm:border-light-outline-variant/50 sm:bg-light-surface/90">
+                    <svg data-theme-icon="moon" class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M13.5 9.8A5.6 5.6 0 0 1 6.2 2.5a5.6 5.6 0 1 0 7.3 7.3Z" />
+                    </svg>
+                    <svg data-theme-icon="sun" class="hidden size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                        <circle cx="8" cy="8" r="3" />
+                        <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" />
+                    </svg>
+                </button>
+            </div>
         </header>
 
         <footer class="pointer-events-none relative z-20 flex items-center justify-between gap-gutter-sm px-gutter-md pb-[max(16px,env(safe-area-inset-bottom))] sm:gap-gutter-md sm:px-gutter-xl sm:pb-gutter-lg">
@@ -148,6 +172,12 @@
             </div>
             <p id="modal-stack" class="font-label text-label-md text-light-secondary"></p>
             <p id="modal-desc" class="pt-gutter-xs font-body text-body-md text-pretty text-light-on-surface-variant"></p>
+            <div class="pt-gutter-sm">
+                <a id="modal-view-detail" href="{{ $projects[0]['url'] ?? '#' }}"
+                    class="focus-ring inline-flex min-h-11 w-full items-center justify-center rounded bg-light-primary px-gutter-md font-body text-label-lg text-light-on-primary transition-colors duration-120 ease-state-change hover:bg-light-primary-container active:translate-y-px">
+                    View Detail
+                </a>
+            </div>
         </div>
     </x-dialog>
 

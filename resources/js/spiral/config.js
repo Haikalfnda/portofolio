@@ -35,8 +35,9 @@ export const MESH_ROWS = 8;
 export const GLASS_MARGIN_X = 0.022;
 export const GLASS_MARGIN_Y = 0.062;
 
-// Page background (#f6fbf2), used to fade cards on the far side of the cylinder
+// Page background colours normalized for subtle far-side card depth fade
 export const PAGE_BG_RGB = [246 / 255, 251 / 255, 242 / 255];
+export const PAGE_BG_DARK_RGB = [11 / 255, 12 / 255, 14 / 255];
 
 // Motion and input
 export const AUTO_SPEED = 0.0036; // radians per frame while auto rotating

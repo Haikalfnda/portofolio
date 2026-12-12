@@ -3,9 +3,9 @@
 @source '../../storage/framework/views/*.php';
 
 /*
-| Design tokens carried over from the original Tailwind config.
-| Light theme only: the owner's design is built on the light green surface,
-| and the canvas cards are tuned against it.
+| Design tokens for both light (sage paper) and dark (deep matte obsidian) themes.
+| Overriding these custom properties under html[data-theme="dark"] keeps every
+| header, button, modal, and focus ring working in both modes with WCAG AA contrast.
 */
 @theme {
     --color-light-primary: #00652c;
@@ -65,11 +65,42 @@
     --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
 }
 
+/* Deep matte editorial dark theme tokens (all text pairings >= WCAG AA 4.5:1). */
+:root[data-theme='dark'] {
+    color-scheme: dark;
+    --color-light-primary: #4ade80;
+    --color-light-on-primary: #072111;
+    --color-light-primary-container: #22c55e;
+    --color-light-on-primary-container: #072111;
+    --color-light-secondary: #7dd3fc;
+    --color-light-on-secondary: #082032;
+    --color-light-error: #f87171;
+    --color-light-background: #0b0c0e;
+    --color-light-on-background: #f1f5f1;
+    --color-light-surface: #0b0c0e;
+    --color-light-surface-container-lowest: #14171a;
+    --color-light-surface-container-low: #191d21;
+    --color-light-surface-container: #20252a;
+    --color-light-surface-container-high: #282f35;
+    --color-light-on-surface: #f1f5f1;
+    --color-light-on-surface-variant: #b2bdb4;
+    --color-light-outline: #6d7a72;
+    --color-light-outline-variant: #2c3338;
+    --color-light-inverse-surface: #000000;
+}
+
 @layer base {
+    [hidden] {
+        display: none !important;
+    }
+
     a[href],
     button:not(:disabled),
     summary,
-    label[for] {
+    label[for],
+    input[type='checkbox'],
+    input[type='range'],
+    input[type='color'] {
         cursor: pointer;
     }
 
@@ -106,7 +137,7 @@ dialog[open] {
 }
 
 dialog::backdrop {
-    background: color-mix(in oklab, var(--color-light-inverse-surface) 50%, transparent);
+    background: color-mix(in oklab, var(--color-light-inverse-surface) 58%, transparent);
 }
 
 @keyframes dialog-in {
@@ -116,8 +147,149 @@ dialog::backdrop {
     }
 }
 
+/*
+| 3D Cylindrical Ring Carousel stage (project detail page).
+| Adaptive chrome custom properties are updated dynamically from stage luminance
+| so text and buttons stay WCAG AA legible on any chosen stage colour.
+*/
+.ring-page {
+    --stage-bg: #0b0c0e;
+    --stage-fg: #f3f5f7;
+    --stage-muted: #9da4ae;
+    --stage-border: rgba(243, 245, 247, 0.16);
+    --stage-surface: rgba(20, 23, 28, 0.84);
+    --stage-surface-hover: rgba(34, 39, 46, 0.94);
+    --stage-panel-radius: 0px;
+    background-color: var(--stage-bg);
+    color: var(--stage-fg);
+    transition: background-color 240ms ease, color 240ms ease;
+}
+
+.ring-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    perspective: 1050px;
+    perspective-origin: 50% 47%;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+}
+
+.ring-stage.is-dragging {
+    cursor: grabbing;
+}
+
+.ring-world {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    pointer-events: none;
+}
+
+.ring-panel {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform-style: preserve-3d;
+    transform-origin: 50% 50%;
+    overflow: visible;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    pointer-events: auto;
+    will-change: transform, opacity;
+}
+
+.ring-panel-face {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    border-radius: var(--stage-panel-radius);
+    background: #14171a;
+    backface-visibility: visible;
+    -webkit-backface-visibility: visible;
+    box-shadow: 0 28px 64px -20px rgba(0, 0, 0, var(--ring-shadow-a, 0.55));
+    transition: box-shadow 220ms ease;
+}
+
+.ring-panel-face::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: var(--ring-dim-color, #050507);
+    opacity: var(--ring-dim, 0);
+}
+
+:root[data-theme='light'] .ring-panel-face::after {
+    background: #eaf1e6;
+}
+
+.ring-panel:focus-visible {
+    outline: 2px solid var(--stage-fg);
+    outline-offset: 6px;
+}
+
+.ring-panel-sheen {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--stage-panel-radius);
+    pointer-events: none;
+    opacity: var(--ring-sheen-o, 0);
+    mix-blend-mode: soft-light;
+    backface-visibility: visible;
+    -webkit-backface-visibility: visible;
+    background: radial-gradient(
+        circle at var(--sheen-x, 50%) var(--sheen-y, 50%),
+        rgba(255, 255, 255, 0.92) 0%,
+        rgba(255, 255, 255, 0.36) 34%,
+        transparent 68%
+    );
+}
+
+.ring-chrome-btn {
+    color: var(--stage-fg);
+    border: 1px solid var(--stage-border);
+    background-color: var(--stage-surface);
+    transition: background-color 140ms ease, border-color 140ms ease, opacity 180ms ease;
+}
+
+.ring-chrome-btn:hover {
+    background-color: var(--stage-surface-hover);
+}
+
+.ring-chrome-btn:focus-visible {
+    outline: 2px solid var(--stage-fg);
+    outline-offset: 2px;
+}
+
+.ring-chrome-ghost {
+    color: var(--stage-fg);
+    background: transparent;
+    border: 1px solid transparent;
+    transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+}
+
+.ring-chrome-ghost:hover {
+    border-color: var(--stage-border);
+    background-color: var(--stage-surface);
+}
+
+.ring-chrome-ghost:focus-visible {
+    outline: 2px solid var(--stage-fg);
+    outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
     dialog[open] {
         animation: none;
+    }
+
+    .ring-panel-sheen {
+        display: none;
     }
 }

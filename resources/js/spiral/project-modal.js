@@ -17,6 +17,16 @@ export function openProject(project, index, total) {
     document.getElementById('modal-desc').textContent = project.description;
     document.getElementById('modal-placeholder-number').textContent = number;
 
+    const detailLink = document.getElementById('modal-view-detail');
+    if (detailLink) {
+        if (project.url) {
+            detailLink.href = project.url;
+            detailLink.classList.remove('hidden');
+        } else {
+            detailLink.classList.add('hidden');
+        }
+    }
+
     const showPlaceholder = (message) => {
         if (placeholderNote) placeholderNote.textContent = message;
         img.classList.add('hidden');

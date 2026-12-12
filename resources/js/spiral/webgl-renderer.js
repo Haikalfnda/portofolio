@@ -16,6 +16,7 @@ import {
     GLASS_MARGIN_Y,
     MESH_COLUMNS,
     MESH_ROWS,
+    PAGE_BG_DARK_RGB,
     PAGE_BG_RGB,
     PITCH,
     RADIUS,
@@ -75,7 +76,8 @@ export function createWebGLRenderer(canvas) {
     gl.uniform1f(uniforms.uTiltFactor, CARD_TILT);
     gl.uniform2f(uniforms.uPad, GLASS_MARGIN_X, GLASS_MARGIN_Y);
     gl.uniform1i(uniforms.uTex, 0);
-    gl.uniform3fv(uniforms.uBgColor, PAGE_BG_RGB);
+    const activeBgRgb = () => (document.documentElement.dataset.theme === 'dark' ? PAGE_BG_DARK_RGB : PAGE_BG_RGB);
+    gl.uniform3fv(uniforms.uBgColor, activeBgRgb());
 
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
@@ -119,6 +121,7 @@ export function createWebGLRenderer(canvas) {
             gl.uniform1f(uniforms.uPitch, view.pitch);
             gl.uniform1f(uniforms.uTiltFactor, view.tilt);
             gl.uniform1f(uniforms.uCamZ, view.cameraZ);
+            gl.uniform3fv(uniforms.uBgColor, activeBgRgb());
             gl.uniform1f(uniforms.uTime, motion.time);
             gl.uniform1f(uniforms.uSpinEnergy, motion.spinEnergy);
             gl.uniform1f(uniforms.uSignedSpin, motion.signedSpin);

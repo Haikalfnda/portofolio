@@ -29,6 +29,7 @@ return [
 
     'projects' => [
         [
+            'slug' => 'bioskop-y2k',
             'title' => 'Bioskop Y2K',
             'year' => '2025',
             'stack' => 'HTML · CSS · JavaScript',
@@ -36,6 +37,7 @@ return [
             'image' => 'images/projects/bioskop-y2k.jpg',
         ],
         [
+            'slug' => 'rutex',
             'title' => 'RuteX (Mobile Design App)',
             'year' => '2025',
             'stack' => 'UI/UX Case Study · Transportation & Smart City · Figma',
@@ -43,6 +45,7 @@ return [
             'image' => 'images/projects/rutex.jpg',
         ],
         [
+            'slug' => 'cinemaverse',
             'title' => 'CinemaVerse: Cinema Ticket Booking & Management Web Platform',
             'year' => '2026',
             'stack' => 'Full-Stack Web Application · Academic Group Project · Laravel · PHP · Tailwind',
@@ -50,6 +53,7 @@ return [
             'image' => 'images/projects/cinemaverse.jpg',
         ],
         [
+            'slug' => 'fittrack',
             'title' => 'FitTrack (Mobile App)',
             'year' => '2026',
             'stack' => 'Figma · Kotlin · Mobile Application · Academic Group Project',
@@ -57,6 +61,7 @@ return [
             'image' => 'images/projects/fittrack.jpg',
         ],
         [
+            'slug' => 'editor-markdown',
             'title' => 'Editor Markdown Minimalis',
             'year' => '2024',
             'stack' => 'React · CodeMirror · LocalStorage',
@@ -64,6 +69,7 @@ return [
             'image' => 'images/projects/editor-markdown.jpg',
         ],
         [
+            'slug' => 'sintesis-audio',
             'title' => 'Sintesis Audio Web',
             'year' => '2024',
             'stack' => 'Web Audio API · Canvas2D · Vanilla JS',
