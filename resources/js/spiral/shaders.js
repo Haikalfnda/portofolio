@@ -34,9 +34,6 @@ uniform float uReelCardH;
 uniform float uReelStepX;
 uniform float uReelEdgeStart;
 uniform float uReelFlareAmp;
-uniform float uReelWaveScale;
-uniform float uWavePhase;
-uniform float uReelWaveAmp;
 
 varying vec2 vCardUv;
 varying vec3 vNormal;
@@ -78,14 +75,13 @@ void main() {
     );
     vec3 spiralNormal = normalize(vec3(sin(theta), 0.0, cos(theta)));
 
-    // ---- 2. Reel Flux horizontal ribbon position ----
+    // ---- 2. Reel Flux horizontal ribbon position (straight, level & upright while scrolling) ----
     float slotOffset = uCardTheta / max(uCardStep, 0.001);
     float reelX = slotOffset * uReelStepX + uNorm * uReelCardW;
     float uScreen = reelX / max(uWorldHalfW, 0.001);
     float edgeT = clamp((abs(uScreen) - uReelEdgeStart) / max(1.0 - uReelEdgeStart, 0.05), 0.0, 1.0);
     float reelFlare = pow(edgeT, mix(2.15, 1.85, uMobileT)) * uReelFlareAmp;
-    float waveField = sin(uScreen * mix(3.45, 2.75, uMobileT) - uWavePhase) * uReelWaveAmp * uReelCardH * uReelWaveScale;
-    float reelY = waveField + vNorm * uReelCardH * (1.0 + reelFlare);
+    float reelY = vNorm * uReelCardH * (1.0 + reelFlare);
     float reelZ = -abs(slotOffset) * 0.002;
     vec3 reelPos = vec3(reelX, reelY, reelZ);
     vec3 reelNormal = vec3(0.0, 0.0, 1.0);
@@ -126,7 +122,6 @@ uniform float uSignedSpin;
 uniform float uSpinDir;
 uniform float uMorph;
 uniform float uMobileT;
-uniform float uReelWaveAmp;
 
 const vec3 CYAN = vec3(0.44, 0.74, 0.99);
 const vec3 AMBER = vec3(0.96, 0.73, 0.41);
@@ -163,11 +158,10 @@ void main() {
     float reelEdgeGlow = smoothstep(0.08, 0.94, vReelEdge);
     float edgeFocus = mix(spiralFocus, reelEdgeGlow, uMorph);
 
-    float spinBoost = uSpinEnergy * (0.28 + 0.72 * spiralFocus) * spiralAmt
-                    + uReelWaveAmp * 0.22 * reelEdgeGlow * uMorph;
+    float spinBoost = uSpinEnergy * (0.28 + 0.72 * spiralFocus) * spiralAmt;
     float spiralPrism = spiralFocus * (0.95 + uSpinEnergy * 0.65) + uSpinEnergy * 0.24 * fresnel;
     float mobileEdgeScale = mix(1.0, 0.62, uMobileT);
-    float reelPrism = reelEdgeGlow * (0.78 + uReelWaveAmp * 0.28) * mobileEdgeScale;
+    float reelPrism = reelEdgeGlow * 0.78 * mobileEdgeScale;
     float prism = mix(spiralPrism, reelPrism, uMorph);
 
     // ---- Refraction & streak smear on curved edges (0 on flat Reel Flux center card) ----

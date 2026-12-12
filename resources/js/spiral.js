@@ -82,8 +82,6 @@ export function initSpiral() {
         prevAngle: 0,
         signedSpin: 0,
         spinDirection: 1,
-        wavePhase: 0,
-        reelWaveAmp: 0,
         activeIndex: -1,
         isDragging: false,
         dragDistance: 0,
@@ -98,8 +96,6 @@ export function initSpiral() {
             signedSpin: 0,
             spinDirection: 1,
             morph: savedMode === 'reel' ? 1 : 0,
-            wavePhase: 0,
-            reelWaveAmp: 0,
         },
         view: viewLayoutFor(1440, 900),
     };
@@ -179,12 +175,9 @@ export function initSpiral() {
                 startedAt: performance.now(),
                 durationMs: MORPH_DURATION_MS,
             };
-            // Center the active card smoothly and send a gentle wave pulse as cards uncoil onto Reel Flux.
+            // Center the active card smoothly as cards transition between Spiral and Reel Flux.
             const nearestSlot = Math.round(state.currentAngle / state.view.cardStep);
             state.targetAngle = nearestSlot * state.view.cardStep;
-            if (normalized === 'reel') {
-                state.reelWaveAmp = Math.max(state.reelWaveAmp, 0.34);
-            }
         }
 
         if (statusEl) {
@@ -225,7 +218,7 @@ export function initSpiral() {
             state.currentAngle += (state.targetAngle - state.currentAngle) * settle;
         }
 
-        const motion = updateSpinMotion(state, now, prefersReducedMotion);
+        const motion = updateSpinMotion(state, now);
         state.lastMotion = motion;
 
         const slots = buildVisibleSlots(state.currentAngle, state.view.cardStep, projects.length, state.morph);
@@ -397,8 +390,8 @@ function loadProjectCards(projects, total, renderer) {
     return cards;
 }
 
-// Computes smoothed velocity for both Spiral liquid-glass bending and Reel Flux speed-reactive sine wave.
-function updateSpinMotion(state, now, prefersReducedMotion) {
+// Computes smoothed signed velocity so upward/downward Spiral rotation bends liquid glass directionally.
+function updateSpinMotion(state, now) {
     const delta = state.currentAngle - state.prevAngle;
     state.prevAngle = state.currentAngle;
 
@@ -412,28 +405,12 @@ function updateSpinMotion(state, now, prefersReducedMotion) {
     const ease = Math.abs(target) > Math.abs(state.signedSpin) ? 0.2 : 0.075;
     state.signedSpin += (target - state.signedSpin) * ease;
 
-    // Reel Flux shared speed-reactive sine wave: surges during drag/wheel, settles flat when still.
-    if (prefersReducedMotion) {
-        state.reelWaveAmp = 0;
-    } else {
-        const slotVel = delta / Math.max(0.001, state.view.cardStep);
-        const targetWave = Math.min(1.35, Math.abs(slotVel) * 34);
-        const waveEase = targetWave > state.reelWaveAmp ? 0.22 : 0.068;
-        state.reelWaveAmp += (targetWave - state.reelWaveAmp) * waveEase;
-        if (state.reelWaveAmp < 0.0008 && targetWave < 0.0008) {
-            state.reelWaveAmp = 0;
-        }
-        state.wavePhase += delta * 2.5 + (state.autoRotate && !state.isDragging ? 0.012 : 0);
-    }
-
     return {
         time: (now || 0) * 0.001,
         spinEnergy: Math.abs(state.signedSpin),
         signedSpin: state.signedSpin,
         spinDirection: state.spinDirection,
         morph: state.morph,
-        wavePhase: state.wavePhase,
-        reelWaveAmp: state.reelWaveAmp,
     };
 }
 

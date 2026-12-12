@@ -64,7 +64,6 @@ export function viewLayoutFor(width, height) {
     const reelStepX = reelCardWidth + reelGap;
     const reelEdgeStart = lerp(0.48, 0.65, mobileT);
     const reelFlareAmp = lerp(1.12, 0.62, mobileT);
-    const reelWaveScale = lerp(0.46, 0.32, mobileT);
 
     return {
         width,
@@ -84,7 +83,6 @@ export function viewLayoutFor(width, height) {
         reelStepX,
         reelEdgeStart,
         reelFlareAmp,
-        reelWaveScale,
     };
 }
 
@@ -111,8 +109,6 @@ export function perspectiveMatrix(fov, aspect, near, far) {
 */
 export function projectCardPoint(cardAngle, uNorm, v, view, motion = null) {
     const morph = motion?.morph ?? 0;
-    const wavePhase = motion?.wavePhase ?? 0;
-    const reelWaveAmp = motion?.reelWaveAmp ?? 0;
 
     // 1. Spiral Helix coordinates
     const localAngle = uNorm * view.cardArc;
@@ -123,16 +119,14 @@ export function projectCardPoint(cardAngle, uNorm, v, view, motion = null) {
     const sz = Math.cos(theta) * spiralRadius;
     const sy = -(cardAngle + localAngle * view.tilt) * view.pitch + v * view.cardHeight * (1.0 + edgeCurl * 0.34);
 
-    // 2. Reel Flux horizontal ribbon coordinates
+    // 2. Reel Flux horizontal ribbon coordinates (level upright strip with concave edge flare)
     const slotOffset = cardAngle / Math.max(view.cardStep, 0.001);
     const rx = slotOffset * view.reelStepX + uNorm * view.reelCardWidth;
     const uScreen = rx / Math.max(view.worldHalfW, 0.001);
     const edgeT = clamp((Math.abs(uScreen) - view.reelEdgeStart) / Math.max(1.0 - view.reelEdgeStart, 0.05), 0, 1);
     const flareExp = lerp(2.15, 1.85, view.mobileT);
     const reelFlare = Math.pow(edgeT, flareExp) * view.reelFlareAmp;
-    const waveFreq = lerp(3.45, 2.75, view.mobileT);
-    const waveY = Math.sin(uScreen * waveFreq - wavePhase) * reelWaveAmp * view.reelCardHeight * view.reelWaveScale;
-    const ry = waveY + v * view.reelCardHeight * (1.0 + reelFlare);
+    const ry = v * view.reelCardHeight * (1.0 + reelFlare);
     const rz = -Math.abs(slotOffset) * 0.002;
 
     // 3. Smooth morph interpolation (matches vertex shader)

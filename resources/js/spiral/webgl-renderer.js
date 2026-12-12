@@ -57,9 +57,6 @@ const UNIFORM_NAMES = [
     'uReelStepX',
     'uReelEdgeStart',
     'uReelFlareAmp',
-    'uReelWaveScale',
-    'uWavePhase',
-    'uReelWaveAmp',
 ];
 
 export function createWebGLRenderer(canvas) {
@@ -147,9 +144,6 @@ export function createWebGLRenderer(canvas) {
             gl.uniform1f(uniforms.uReelStepX, view.reelStepX);
             gl.uniform1f(uniforms.uReelEdgeStart, view.reelEdgeStart);
             gl.uniform1f(uniforms.uReelFlareAmp, view.reelFlareAmp);
-            gl.uniform1f(uniforms.uReelWaveScale, view.reelWaveScale);
-            gl.uniform1f(uniforms.uWavePhase, motion.wavePhase ?? 0);
-            gl.uniform1f(uniforms.uReelWaveAmp, motion.reelWaveAmp ?? 0);
 
             // Slots arrive sorted back to front, so blending over earlier cards is correct.
             for (const slot of slots) {
