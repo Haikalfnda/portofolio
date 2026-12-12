@@ -14,7 +14,7 @@ return [
         'name' => 'Muhamad Genta Mei Haikal Alfonda',
         'short_name' => 'Genta Alfonda',
         'role' => 'Front-end Web Developer',
-        'header_note' => 'Front-end Dev · N° 06',
+        'header_note' => 'Front-end Dev',
         'bio' => 'Front-end web developer yang fokus membangun antarmuka web yang cepat, bersih, dan interaktif.',
         'skills' => ['HTML & CSS', 'TypeScript', 'React', 'Canvas2D'],
     ],

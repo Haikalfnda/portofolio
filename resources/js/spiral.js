@@ -61,8 +61,6 @@ export function initSpiral() {
     const total = String(projects.length).padStart(2, '0');
     const cards = loadProjectCards(projects, total, renderer);
 
-    const counterEl = document.getElementById('spiral-counter');
-    const inspectBtn = document.getElementById('btn-inspect');
     const statusEl = document.getElementById('spiral-status');
     const motionBtn = document.getElementById('btn-toggle-motion');
 
@@ -107,9 +105,6 @@ export function initSpiral() {
     function updateActiveProject(index) {
         if (index === state.activeIndex || index < 0 || index >= projects.length) return;
         state.activeIndex = index;
-        const number = String(index + 1).padStart(2, '0');
-        counterEl.textContent = `${number} / ${total}`;
-        inspectBtn.setAttribute('aria-label', `Buka detail proyek ${number} dari ${total}: ${projects[index].title}`);
     }
 
     function stepCard(direction) {
@@ -126,9 +121,10 @@ export function initSpiral() {
 
     function setAutoRotate(enabled) {
         state.autoRotate = enabled;
+        if (!motionBtn) return;
         motionBtn.setAttribute('aria-label', enabled ? 'Jeda putaran galeri' : 'Putar galeri otomatis');
-        motionBtn.querySelector('[data-icon="pause"]').classList.toggle('hidden', !enabled);
-        motionBtn.querySelector('[data-icon="play"]').classList.toggle('hidden', enabled);
+        motionBtn.querySelector('[data-icon="pause"]')?.classList.toggle('hidden', !enabled);
+        motionBtn.querySelector('[data-icon="play"]')?.classList.toggle('hidden', enabled);
     }
 
     function hitTest(clientX, clientY) {
@@ -160,12 +156,9 @@ export function initSpiral() {
         requestAnimationFrame(drawFrame);
     }
 
-    // Footer buttons
+    // Footer pause/play control
     setAutoRotate(state.autoRotate);
-    motionBtn.addEventListener('click', () => setAutoRotate(!state.autoRotate));
-    document.getElementById('btn-prev').addEventListener('click', () => stepCard(-1));
-    document.getElementById('btn-next').addEventListener('click', () => stepCard(1));
-    inspectBtn.addEventListener('click', () => openProject(projects[state.activeIndex], state.activeIndex, total));
+    motionBtn?.addEventListener('click', () => setAutoRotate(!state.autoRotate));
 
     // Pointer drag + click-to-open
     canvas.addEventListener('pointerdown', (e) => {

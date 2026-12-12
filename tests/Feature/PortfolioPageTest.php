@@ -46,6 +46,7 @@ class PortfolioPageTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('Belum ada proyek')
-            ->assertDontSee('id="btn-inspect"', false);
+            ->assertDontSee('id="btn-inspect"', false)
+            ->assertDontSee('id="btn-toggle-motion"', false);
     }
 }

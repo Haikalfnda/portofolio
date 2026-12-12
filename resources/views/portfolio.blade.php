@@ -86,12 +86,27 @@
 
             <span class="hidden font-label text-label-md text-light-on-surface-variant sm:inline" aria-hidden="true">+</span>
 
-            <div class="pointer-events-auto flex shrink-0 items-center gap-gutter-xs sm:gap-gutter-sm">
-                <p class="flex shrink-0 items-center gap-gutter-xs rounded border border-light-outline-variant/60 bg-light-surface/92 px-gutter-sm py-1 text-right font-label text-[11px] leading-4 text-light-on-surface-variant uppercase whitespace-nowrap sm:rounded-sm sm:border-transparent sm:bg-light-surface/90 sm:px-gutter-xs sm:py-0.5 sm:text-label-md">
-                    <span class="hidden sm:inline">{{ $owner['header_note'] }}</span>
-                    <span class="sm:hidden">N° {{ $total }}</span>
-                    <span class="inline-block size-1.5 shrink-0 border border-light-on-surface-variant" aria-hidden="true"></span>
-                </p>
+            <p class="pointer-events-auto flex shrink-0 items-center gap-gutter-xs rounded border border-light-outline-variant/60 bg-light-surface/92 px-gutter-sm py-1 text-right font-label text-[11px] leading-4 text-light-on-surface-variant uppercase whitespace-nowrap sm:rounded-sm sm:border-transparent sm:bg-light-surface/90 sm:px-gutter-xs sm:py-0.5 sm:text-label-md">
+                <span>{{ $owner['header_note'] }}</span>
+                <span class="inline-block size-1.5 shrink-0 border border-light-on-surface-variant" aria-hidden="true"></span>
+            </p>
+        </header>
+
+        <footer class="pointer-events-none relative z-20 flex items-center justify-between gap-gutter-sm px-gutter-md pb-[max(16px,env(safe-area-inset-bottom))] sm:gap-gutter-md sm:px-gutter-xl sm:pb-gutter-lg">
+            <button id="btn-open-about" type="button" data-open-dialog="about-modal"
+                class="focus-ring group pointer-events-auto inline-flex min-h-11 items-center gap-gutter-xs rounded border border-light-outline-variant/65 bg-light-surface/95 px-gutter-md text-light-on-surface-variant transition-colors duration-120 ease-state-change hover:text-light-primary active:translate-y-px sm:border-transparent sm:bg-light-surface/90 sm:px-gutter-sm">
+                <span class="inline-block size-1.5 border border-current transition-colors duration-120 group-hover:bg-current" aria-hidden="true"></span>
+                <span class="font-label text-label-md uppercase">Tentang</span>
+            </button>
+
+            <div class="pointer-events-auto inline-flex items-center gap-gutter-xs" role="group" aria-label="Kontrol galeri dan tema">
+                @if ($projects->isNotEmpty())
+                    <button id="btn-toggle-motion" type="button" aria-label="Jeda putaran galeri"
+                        class="focus-ring inline-flex size-11 items-center justify-center rounded border border-light-outline-variant/65 bg-light-surface/95 text-light-on-surface-variant transition-colors duration-120 ease-state-change hover:border-light-outline hover:bg-light-surface-container hover:text-light-primary active:translate-y-px sm:border-light-outline-variant/50 sm:bg-light-surface/90">
+                        <svg data-icon="pause" class="size-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="4" y="3" width="2.5" height="10" /><rect x="9.5" y="3" width="2.5" height="10" /></svg>
+                        <svg data-icon="play" class="hidden size-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 3l8 5-8 5z" /></svg>
+                    </button>
+                @endif
 
                 <button id="btn-theme-toggle" type="button" data-theme-toggle aria-label="Ganti ke tema gelap" aria-pressed="false"
                     class="focus-ring inline-flex size-11 shrink-0 items-center justify-center rounded border border-light-outline-variant/65 bg-light-surface/95 text-light-on-surface-variant transition-colors duration-120 ease-state-change hover:border-light-outline hover:bg-light-surface-container hover:text-light-primary active:translate-y-px sm:border-light-outline-variant/50 sm:bg-light-surface/90">
@@ -104,41 +119,6 @@
                     </svg>
                 </button>
             </div>
-        </header>
-
-        <footer class="pointer-events-none relative z-20 flex items-center justify-between gap-gutter-sm px-gutter-md pb-[max(16px,env(safe-area-inset-bottom))] sm:gap-gutter-md sm:px-gutter-xl sm:pb-gutter-lg">
-            <button id="btn-open-about" type="button" data-open-dialog="about-modal"
-                class="focus-ring group pointer-events-auto inline-flex min-h-11 items-center gap-gutter-xs rounded border border-light-outline-variant/65 bg-light-surface/95 px-gutter-md text-light-on-surface-variant transition-colors duration-120 ease-state-change hover:text-light-primary active:translate-y-px sm:border-transparent sm:bg-light-surface/90 sm:px-gutter-sm">
-                <span class="inline-block size-1.5 border border-current transition-colors duration-120 group-hover:bg-current" aria-hidden="true"></span>
-                <span class="font-label text-label-md uppercase">Tentang</span>
-            </button>
-
-            @if ($projects->isNotEmpty())
-                <div class="pointer-events-auto inline-flex items-center gap-gutter-xs" role="group" aria-label="Navigasi proyek">
-                    <button id="btn-prev" type="button" aria-label="Proyek sebelumnya"
-                        class="focus-ring hidden size-11 items-center justify-center rounded bg-light-surface/90 text-light-on-surface-variant transition-colors duration-120 ease-state-change hover:bg-light-surface-container hover:text-light-primary active:bg-light-surface-container-high sm:inline-flex">
-                        <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>
-                    </button>
-
-                    <button id="btn-inspect" type="button" aria-label="Buka detail proyek {{ $projects[0]['number'] ?? '01' }} dari {{ $total }}: {{ $projects[0]['title'] ?? '' }}"
-                        class="focus-ring hidden min-h-11 items-center rounded border border-transparent bg-light-surface/90 px-gutter-md text-light-on-surface backdrop-blur-sm transition-colors duration-120 ease-state-change hover:border-light-outline-variant hover:text-light-primary active:bg-light-surface-container sm:inline-flex">
-                        <span class="font-label text-label-md tabular-nums">
-                            <span id="spiral-counter">{{ $projects[0]['number'] ?? '00' }} / {{ $total }}</span> Proyek
-                        </span>
-                    </button>
-
-                    <button id="btn-next" type="button" aria-label="Proyek berikutnya"
-                        class="focus-ring hidden size-11 items-center justify-center rounded bg-light-surface/90 text-light-on-surface-variant transition-colors duration-120 ease-state-change hover:bg-light-surface-container hover:text-light-primary active:bg-light-surface-container-high sm:inline-flex">
-                        <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
-                    </button>
-
-                    <button id="btn-toggle-motion" type="button" aria-label="Jeda putaran galeri"
-                        class="focus-ring inline-flex size-11 items-center justify-center rounded border border-light-outline-variant/65 bg-light-surface/95 text-light-on-surface-variant transition-colors duration-120 ease-state-change hover:bg-light-surface-container hover:text-light-primary active:bg-light-surface-container-high sm:border-transparent sm:bg-light-surface/90">
-                        <svg data-icon="pause" class="size-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="4" y="3" width="2.5" height="10" /><rect x="9.5" y="3" width="2.5" height="10" /></svg>
-                        <svg data-icon="play" class="hidden size-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 3l8 5-8 5z" /></svg>
-                    </button>
-                </div>
-            @endif
 
             <button id="btn-open-contact" type="button" data-open-dialog="contact-modal"
                 class="focus-ring group pointer-events-auto inline-flex min-h-11 items-center gap-gutter-xs rounded border border-light-outline-variant/65 bg-light-surface/95 px-gutter-md text-light-on-surface-variant transition-colors duration-120 ease-state-change hover:text-light-primary active:translate-y-px sm:border-transparent sm:bg-light-surface/90 sm:px-gutter-sm">

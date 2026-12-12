@@ -7,18 +7,22 @@ export const LIGHT_STAGE_HEX = '#f6fbf2';
 
 export const RING_CONFIG = {
     focusWidthRatio: 0.48, // bounded floating focal frame width (~50% viewport, never full screen)
-    dockedScale: 0.5, // ring cards are 50% of focal card size (26% / 52%)
+    mobileFocusWidthRatio: 0.78, // centered floating focal card width on portrait mobile screens
+    dockedScale: 0.5, // ring cards are 50% of focal card size on desktop (26% / 52%)
+    mobileDockedScale: 0.46, // compact docked panels so all 6 fit cleanly inside mobile width
     panelAspect: 1.54, // sharp-edged editorial gallery panel proportion
-    openRadiusFactor: 0.8, // tight true circular 3D cylinder radius (relative to focusW)
+    openRadiusFactor: 0.8, // tight true circular 3D cylinder radius on desktop (relative to focusW)
+    mobileOpenRadiusFactor: 0.58, // compact circular 3D drum radius fitting mobile viewport without edge clipping
     focusSpreadFactor: 1.5, // horizontal ring spread multiplier in focused view to frame focal card
-    mobileFocusSpreadFactor: 1.28, // tighter framing spread for narrow portrait viewports
+    mobileFocusSpreadFactor: 1.22, // balanced flanking peek beside focal card on narrow mobile viewports
     perspectiveFactor: 2.72, // true perspective proportional to focal card scale
     openDrumZFactor: -0.49, // drum center Z when pulled forward (open / spinning)
     focusDrumZFactor: -0.97, // drum center Z when receded behind focal card
     focusZFactor: 0.062, // floating focal plane forward lift
-    cylinderTiltDeg: 18, // 3D orbital cylinder pitch angle
-    cardPitchAmpDeg: 6.3, // per-card local pitch (-cosT * 6.3deg)
-    openRollZDeg: 5.5, // sculptural diagonal roll while drum is open / spinning
+    cylinderTiltDeg: 10, // gentle 3D orbital pitch so rear cards peek cleanly without steep tilt
+    mobileCylinderTiltDeg: 17, // slightly deeper portrait pitch so rear cards clear front cards on tall phones
+    cardPitchAmpDeg: 3.2, // subtle per-card pitch (-cosT * 3.2deg) keeping panels upright
+    openRollZDeg: 1.5, // restrained diagonal roll while drum is open / spinning
     idleSpinMs: 3000, // automatic orbital spin runs for 3 seconds then stops
     idleRestMs: 10000, // waits 10 seconds completely still before spinning again
 };

@@ -44,9 +44,9 @@
         </main>
 
         {{-- Minimal top bar: Back link on left, Theme toggle only on right --}}
-        <header class="pointer-events-none relative z-30 flex select-none items-center justify-between gap-gutter-sm px-gutter-md pt-[max(16px,env(safe-area-inset-top))] sm:px-gutter-xl sm:pt-gutter-lg">
+        <header class="pointer-events-none relative z-30 flex select-none items-center justify-between gap-gutter-sm px-gutter-md pt-[max(14px,env(safe-area-inset-top))] sm:px-gutter-xl sm:pt-gutter-lg">
             <a href="{{ route('portfolio') }}"
-                class="ring-chrome-btn pointer-events-auto inline-flex min-h-11 shrink-0 items-center gap-gutter-sm rounded px-gutter-md font-label text-label-md uppercase backdrop-blur-sm">
+                class="ring-chrome-btn pointer-events-auto inline-flex min-h-11 shrink-0 items-center gap-gutter-xs rounded px-3.5 font-label text-[11px] uppercase backdrop-blur-sm sm:gap-gutter-sm sm:px-gutter-md sm:text-label-md">
                 <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                     <path d="M10 3L5 8l5 5" />
                 </svg>
@@ -65,22 +65,22 @@
             </button>
         </header>
 
-        {{-- Bottom editorial chrome matching the video: "01 / 06 (TITLE)" left, "← →" right --}}
-        <footer id="ring-bottom-chrome" class="pointer-events-none relative z-30 flex select-none items-center justify-between gap-gutter-md px-gutter-md pb-[max(16px,env(safe-area-inset-bottom))] sm:px-gutter-xl sm:pb-gutter-lg">
-            <div class="pointer-events-auto flex min-w-0 items-baseline gap-gutter-sm font-label text-label-md">
+        {{-- Bottom editorial chrome: stacked counter/title on mobile, inline on desktop, arrows on right --}}
+        <footer id="ring-bottom-chrome" class="pointer-events-none relative z-30 flex select-none items-end justify-between gap-gutter-sm px-gutter-md pb-[max(16px,env(safe-area-inset-bottom))] sm:items-center sm:gap-gutter-md sm:px-gutter-xl sm:pb-gutter-lg">
+            <div class="pointer-events-auto flex min-w-0 flex-col gap-0.5 font-label text-[11px] leading-4 sm:flex-row sm:items-baseline sm:gap-gutter-sm sm:text-label-md">
                 <span id="ring-counter" class="shrink-0 font-medium tabular-nums">{{ $project['number'] }} / {{ $total }}</span>
                 <span id="ring-caption-title" class="truncate uppercase" style="color: var(--stage-muted)">({{ mb_strtoupper($project['title']) }})</span>
             </div>
 
             <div class="pointer-events-auto flex shrink-0 items-center gap-gutter-xs" role="group" aria-label="Navigasi panel cincin">
                 <button id="btn-ring-prev" type="button" aria-label="Panel sebelumnya"
-                    class="ring-chrome-ghost inline-flex size-11 items-center justify-center rounded">
+                    class="ring-chrome-ghost inline-flex size-11 items-center justify-center rounded border border-[var(--stage-border)] bg-[var(--stage-surface)] backdrop-blur-sm sm:border-transparent sm:bg-transparent sm:backdrop-blur-none">
                     <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M12.5 8h-9M7 4.5 3.5 8 7 11.5" />
                     </svg>
                 </button>
                 <button id="btn-ring-next" type="button" aria-label="Panel berikutnya"
-                    class="ring-chrome-ghost inline-flex size-11 items-center justify-center rounded">
+                    class="ring-chrome-ghost inline-flex size-11 items-center justify-center rounded border border-[var(--stage-border)] bg-[var(--stage-surface)] backdrop-blur-sm sm:border-transparent sm:bg-transparent sm:backdrop-blur-none">
                     <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" />
                     </svg>

@@ -181,18 +181,18 @@ function initRingCarousel() {
             face.style.backgroundColor = poster.bg;
             face.style.color = poster.fg;
             face.innerHTML = `
-                <span class="flex h-full w-full flex-col justify-between p-6 text-left sm:p-10">
-                    <span class="flex items-center justify-between font-label text-xs tracking-wider uppercase opacity-80">
+                <span class="flex h-full w-full flex-col justify-between p-4 text-left sm:p-10">
+                    <span class="flex items-center justify-between font-label text-[10px] tracking-wider uppercase opacity-80 sm:text-xs">
                         <span>${panel.displayNumber} / ${totalStr}</span>
                         <span>${escapeHtml(panel.year)}</span>
                     </span>
-                    <span class="flex items-baseline gap-3">
-                        <span class="font-headline text-6xl leading-none font-semibold tracking-tight sm:text-8xl" style="color: ${poster.accent}">${panel.displayNumber}</span>
-                        <span class="font-label text-xs tracking-widest uppercase opacity-65">${escapeHtml(poster.label)}</span>
+                    <span class="flex items-baseline gap-2 sm:gap-3">
+                        <span class="font-headline text-4xl leading-none font-semibold tracking-tight sm:text-8xl" style="color: ${poster.accent}">${panel.displayNumber}</span>
+                        <span class="font-label text-[10px] tracking-widest uppercase opacity-65 sm:text-xs">${escapeHtml(poster.label)}</span>
                     </span>
-                    <span class="flex flex-col gap-1.5 border-t pt-4" style="border-color: currentColor">
-                        <span class="font-headline text-lg leading-snug font-medium sm:text-2xl">${escapeHtml(panel.title)}</span>
-                        <span class="font-label text-xs opacity-80">${escapeHtml(panel.stack)}</span>
+                    <span class="flex flex-col gap-1 border-t pt-2.5 sm:gap-1.5 sm:pt-4" style="border-color: currentColor">
+                        <span class="font-headline text-sm leading-snug font-medium sm:text-2xl">${escapeHtml(panel.title)}</span>
+                        <span class="truncate font-label text-[10px] opacity-80 sm:text-xs">${escapeHtml(panel.stack)}</span>
                     </span>
                 </span>
             `;
@@ -565,14 +565,14 @@ function initRingCarousel() {
         const isMobile = W < 640;
 
         // Bounded floating focal frame (never full screen) with native 1:1 HD resolution.
-        const maxFocusW = isMobile ? W * 0.8 : Math.min(W * RING_CONFIG.focusWidthRatio, 720);
-        const maxFocusH = isMobile ? H * 0.42 : H * 0.56;
+        const maxFocusW = isMobile ? clamp(W * RING_CONFIG.mobileFocusWidthRatio, 260, 360) : Math.min(W * RING_CONFIG.focusWidthRatio, 720);
+        const maxFocusH = isMobile ? H * 0.38 : H * 0.56;
         const focusW = Math.round(Math.min(maxFocusW, maxFocusH * RING_CONFIG.panelAspect));
         const focusH = Math.round(focusW / RING_CONFIG.panelAspect);
 
-        // Proportional HorizonX perspective and circular vs wide-focused cylinder radii.
+        // Proportional perspective and circular vs wide-focused cylinder radii.
         const perspective = Math.round(
-            isMobile ? Math.max(820, focusW * 2.75) : clamp(focusW * RING_CONFIG.perspectiveFactor, 1050, 1960),
+            isMobile ? Math.max(820, focusW * 2.8) : clamp(focusW * RING_CONFIG.perspectiveFactor, 1050, 1960),
         );
         stageEl.style.perspective = `${perspective}px`;
         const camY = -0.03 * H; // matches perspective-origin: 50% 47%
@@ -580,18 +580,19 @@ function initRingCarousel() {
         const openT = smoothstep(state.drumOpenProgress);
         const focusT = smoothstep(state.focusProgress);
 
-        const dockedScale = RING_CONFIG.dockedScale;
-        const openRadius = focusW * RING_CONFIG.openRadiusFactor;
+        const dockedScale = isMobile ? RING_CONFIG.mobileDockedScale : RING_CONFIG.dockedScale;
+        const openRadius = focusW * (isMobile ? RING_CONFIG.mobileOpenRadiusFactor : RING_CONFIG.openRadiusFactor);
         const spreadMult = isMobile ? RING_CONFIG.mobileFocusSpreadFactor : RING_CONFIG.focusSpreadFactor;
         const focusRadiusX = openRadius * spreadMult;
 
-        // HorizonX key choreography: ring contracts horizontally into a true circle and pulls forward when open/spinning.
+        // Ring contracts horizontally into a true circle and pulls forward when open/spinning.
         const radiusX = lerp(focusRadiusX, openRadius, openT);
         const radiusZ = openRadius;
         const drumZ = lerp(focusW * RING_CONFIG.focusDrumZFactor, focusW * RING_CONFIG.openDrumZFactor, openT);
         const focusZ = focusW * RING_CONFIG.focusZFactor;
 
-        const tiltRad = (RING_CONFIG.cylinderTiltDeg * Math.PI) / 180;
+        const tiltDeg = isMobile ? RING_CONFIG.mobileCylinderTiltDeg : RING_CONFIG.cylinderTiltDeg;
+        const tiltRad = (tiltDeg * Math.PI) / 180;
         const sinTilt = Math.sin(tiltRad);
         const cosTilt = Math.cos(tiltRad);
 
@@ -723,7 +724,7 @@ function initRingCarousel() {
             state.pendingIndex = null;
         }
         if (state.dragMoved) {
-            const sensitivity = 0.0052;
+            const sensitivity = state.stageW < 640 ? 0.0082 : 0.0052;
             state.ringAngle += dx * sensitivity;
             state.targetRingAngle = state.ringAngle;
             state.dragVelocity = dx * sensitivity * 42;
