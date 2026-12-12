@@ -284,12 +284,15 @@ export function initSpiral() {
         state.isDragging = false;
         const hit = hitTest(e.clientX, e.clientY);
         canvas.style.cursor = hit ? 'pointer' : 'grab';
-        if (state.dragDistance < CLICK_MAX_DISTANCE) {
+        const tapTolerance = e.pointerType === 'touch' ? 12 : CLICK_MAX_DISTANCE;
+        if (state.dragDistance < tapTolerance) {
             const index = hit ? hit.projectIndex : state.activeIndex;
             if (index >= 0) openProject(projects[index], index, total);
         } else if (state.morph > 0.35) {
             // Inertial coast on Reel Flux flick so the sine wave ripples and gradually settles flat.
-            state.targetAngle = state.currentAngle + state.dragAngleVel * 8.5;
+            const maxFling = state.view.cardStep * 2.2;
+            const coast = Math.max(-maxFling, Math.min(maxFling, state.dragAngleVel * 8.5));
+            state.targetAngle = state.currentAngle + coast;
         }
     });
 

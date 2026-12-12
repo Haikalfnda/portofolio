@@ -26,12 +26,15 @@ uniform float uSignedSpin;
 
 // Morph + Reel Flux horizontal ribbon uniforms
 uniform float uMorph;
+uniform float uMobileT;
 uniform float uCardStep;
 uniform float uWorldHalfW;
 uniform float uReelCardW;
 uniform float uReelCardH;
 uniform float uReelStepX;
 uniform float uReelEdgeStart;
+uniform float uReelFlareAmp;
+uniform float uReelWaveScale;
 uniform float uWavePhase;
 uniform float uReelWaveAmp;
 
@@ -80,8 +83,8 @@ void main() {
     float reelX = slotOffset * uReelStepX + uNorm * uReelCardW;
     float uScreen = reelX / max(uWorldHalfW, 0.001);
     float edgeT = clamp((abs(uScreen) - uReelEdgeStart) / max(1.0 - uReelEdgeStart, 0.05), 0.0, 1.0);
-    float reelFlare = pow(edgeT, 2.15) * 1.12;
-    float waveField = sin(uScreen * 3.45 - uWavePhase) * uReelWaveAmp * uReelCardH * 0.46;
+    float reelFlare = pow(edgeT, mix(2.15, 1.85, uMobileT)) * uReelFlareAmp;
+    float waveField = sin(uScreen * mix(3.45, 2.75, uMobileT) - uWavePhase) * uReelWaveAmp * uReelCardH * uReelWaveScale;
     float reelY = waveField + vNorm * uReelCardH * (1.0 + reelFlare);
     float reelZ = -abs(slotOffset) * 0.002;
     vec3 reelPos = vec3(reelX, reelY, reelZ);
@@ -122,6 +125,7 @@ uniform float uSpinEnergy;
 uniform float uSignedSpin;
 uniform float uSpinDir;
 uniform float uMorph;
+uniform float uMobileT;
 uniform float uReelWaveAmp;
 
 const vec3 CYAN = vec3(0.44, 0.74, 0.99);
@@ -162,7 +166,8 @@ void main() {
     float spinBoost = uSpinEnergy * (0.28 + 0.72 * spiralFocus) * spiralAmt
                     + uReelWaveAmp * 0.22 * reelEdgeGlow * uMorph;
     float spiralPrism = spiralFocus * (0.95 + uSpinEnergy * 0.65) + uSpinEnergy * 0.24 * fresnel;
-    float reelPrism = reelEdgeGlow * (0.78 + uReelWaveAmp * 0.28);
+    float mobileEdgeScale = mix(1.0, 0.62, uMobileT);
+    float reelPrism = reelEdgeGlow * (0.78 + uReelWaveAmp * 0.28) * mobileEdgeScale;
     float prism = mix(spiralPrism, reelPrism, uMorph);
 
     // ---- Refraction & streak smear on curved edges (0 on flat Reel Flux center card) ----
@@ -170,9 +175,9 @@ void main() {
     float trail = -uSignedSpin * 0.014 * (0.35 + 0.65 * spiralFocus) * spiralAmt;
     float wave = sin(uv.y * 12.0 - uTime * 3.4 * uSpinDir + uv.x * 5.0) * 0.0032 * spinBoost;
     float lensY = distY * 0.03 * edgeFocus * (1.0 + uSpinEnergy * 0.5 * spiralAmt);
-    float shiftY = distY * (0.048 * spiralFocus * spiralAmt + 0.022 * reelEdgeGlow * uMorph + 0.028 * spinBoost) + trail;
+    float shiftY = distY * (0.048 * spiralFocus * spiralAmt + 0.022 * reelEdgeGlow * mobileEdgeScale * uMorph + 0.028 * spinBoost) + trail;
     float side = (vSideX >= 0.0 ? 1.0 : -1.0) * (gl_FrontFacing ? 1.0 : -1.0);
-    float shiftX = (0.016 * spiralFocus * spiralAmt + 0.009 * reelEdgeGlow * uMorph + 0.012 * spinBoost) * side;
+    float shiftX = (0.016 * spiralFocus * spiralAmt + 0.009 * reelEdgeGlow * mobileEdgeScale * uMorph + 0.012 * spinBoost) * side;
 
     vec2 uvR = uv + vec2(shiftX * 0.55, shiftY * 0.65 + wave);
     vec2 uvG = uv + vec2(0.0, lensY * 0.35 * spiralAmt + wave * 0.45);

@@ -49,12 +49,15 @@ const UNIFORM_NAMES = [
     'uSignedSpin',
     'uSpinDir',
     'uMorph',
+    'uMobileT',
     'uCardStep',
     'uWorldHalfW',
     'uReelCardW',
     'uReelCardH',
     'uReelStepX',
     'uReelEdgeStart',
+    'uReelFlareAmp',
+    'uReelWaveScale',
     'uWavePhase',
     'uReelWaveAmp',
 ];
@@ -136,12 +139,15 @@ export function createWebGLRenderer(canvas) {
             gl.uniform1f(uniforms.uSignedSpin, motion.signedSpin);
             gl.uniform1f(uniforms.uSpinDir, motion.spinDirection);
             gl.uniform1f(uniforms.uMorph, motion.morph ?? 0);
+            gl.uniform1f(uniforms.uMobileT, view.mobileT ?? 0);
             gl.uniform1f(uniforms.uCardStep, view.cardStep);
             gl.uniform1f(uniforms.uWorldHalfW, view.worldHalfW);
             gl.uniform1f(uniforms.uReelCardW, view.reelCardWidth);
             gl.uniform1f(uniforms.uReelCardH, view.reelCardHeight);
             gl.uniform1f(uniforms.uReelStepX, view.reelStepX);
             gl.uniform1f(uniforms.uReelEdgeStart, view.reelEdgeStart);
+            gl.uniform1f(uniforms.uReelFlareAmp, view.reelFlareAmp);
+            gl.uniform1f(uniforms.uReelWaveScale, view.reelWaveScale);
             gl.uniform1f(uniforms.uWavePhase, motion.wavePhase ?? 0);
             gl.uniform1f(uniforms.uReelWaveAmp, motion.reelWaveAmp ?? 0);
 

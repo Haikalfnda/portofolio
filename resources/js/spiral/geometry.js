@@ -51,20 +51,25 @@ export function viewLayoutFor(width, height) {
     const fitWidth = (radius * widthMargin) / (tanHalfFov * aspect) + radius * 0.48;
     const cameraZ = Math.max(MIN_CAMERA_DISTANCE, fitWidth);
 
-    // Reel Flux horizontal ribbon proportions at z = 0 (42% width, 5:3 ratio, ~9px gap on desktop).
+    // Reel Flux horizontal ribbon proportions at z = 0:
+    // Desktop: 42% width, 5:3 ratio, dramatic 26% edge flare (HorizonX defaults).
+    // Portrait mobile: 68% width, taller 1.48 ratio, smoother concave curve & wider flank visibility.
     const worldHalfH = cameraZ * tanHalfFov;
     const worldHalfW = worldHalfH * aspect;
     const worldW = worldHalfW * 2;
-    const reelCardWidth = worldW * lerp(0.42, 0.74, mobileT);
-    const reelCardHeight = Math.min(reelCardWidth / 1.66, worldHalfH * lerp(1.06, 0.92, mobileT));
+    const reelCardWidth = worldW * lerp(0.42, 0.68, mobileT);
+    const reelAspect = lerp(1.66, 1.48, mobileT);
+    const reelCardHeight = Math.min(reelCardWidth / reelAspect, worldHalfH * lerp(1.06, 0.94, mobileT));
     const reelGap = worldW * Math.max(9 / Math.max(width, 320), 0.007);
     const reelStepX = reelCardWidth + reelGap;
-    // Edge flare starts just past the center card gap (26% edge zone on desktop -> 0.48).
-    const reelEdgeStart = lerp(0.48, 0.76, mobileT);
+    const reelEdgeStart = lerp(0.48, 0.65, mobileT);
+    const reelFlareAmp = lerp(1.12, 0.62, mobileT);
+    const reelWaveScale = lerp(0.46, 0.32, mobileT);
 
     return {
         width,
         height,
+        mobileT,
         cameraZ,
         fov,
         radius,
@@ -78,6 +83,8 @@ export function viewLayoutFor(width, height) {
         reelCardHeight,
         reelStepX,
         reelEdgeStart,
+        reelFlareAmp,
+        reelWaveScale,
     };
 }
 
@@ -121,8 +128,10 @@ export function projectCardPoint(cardAngle, uNorm, v, view, motion = null) {
     const rx = slotOffset * view.reelStepX + uNorm * view.reelCardWidth;
     const uScreen = rx / Math.max(view.worldHalfW, 0.001);
     const edgeT = clamp((Math.abs(uScreen) - view.reelEdgeStart) / Math.max(1.0 - view.reelEdgeStart, 0.05), 0, 1);
-    const reelFlare = Math.pow(edgeT, 2.15) * 1.12;
-    const waveY = Math.sin(uScreen * 3.45 - wavePhase) * reelWaveAmp * view.reelCardHeight * 0.46;
+    const flareExp = lerp(2.15, 1.85, view.mobileT);
+    const reelFlare = Math.pow(edgeT, flareExp) * view.reelFlareAmp;
+    const waveFreq = lerp(3.45, 2.75, view.mobileT);
+    const waveY = Math.sin(uScreen * waveFreq - wavePhase) * reelWaveAmp * view.reelCardHeight * view.reelWaveScale;
     const ry = waveY + v * view.reelCardHeight * (1.0 + reelFlare);
     const rz = -Math.abs(slotOffset) * 0.002;
 

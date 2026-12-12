@@ -28,7 +28,7 @@
                     <p class="max-w-sm font-body text-body-md text-light-on-surface-variant">Tambahkan daftar proyek di file konfigurasi untuk menampilkannya di galeri.</p>
                 </div>
             @else
-                <canvas id="spiral-canvas" class="block h-full w-full" aria-hidden="true"></canvas>
+                <canvas id="spiral-canvas" class="block h-full w-full touch-none select-none" aria-hidden="true"></canvas>
 
                 <div id="spiral-loading" role="status" class="pointer-events-none absolute inset-0 flex items-center justify-center">
                     <span class="rounded border border-light-outline-variant bg-light-surface/90 px-gutter-md py-gutter-xs font-label text-label-md text-light-on-surface-variant">Memuat galeri...</span>
@@ -108,7 +108,7 @@
                     </button>
 
                     <button id="btn-toggle-layout" type="button" aria-label="Ganti ke animasi Reel Flux" aria-pressed="false"
-                        class="focus-ring inline-flex size-11 shrink-0 items-center justify-center gap-gutter-xs rounded border border-light-outline-variant/65 bg-light-surface/95 text-light-on-surface-variant transition-colors duration-120 ease-state-change hover:border-light-outline hover:bg-light-surface-container hover:text-light-primary active:translate-y-px sm:w-auto sm:border-light-outline-variant/50 sm:bg-light-surface/90 sm:px-3.5">
+                        class="focus-ring inline-flex size-11 shrink-0 items-center justify-center gap-gutter-xs rounded border border-light-outline-variant/65 bg-light-surface/95 text-light-on-surface-variant transition-colors duration-120 ease-state-change hover:border-light-outline hover:bg-light-surface-container hover:text-light-primary active:translate-y-px aria-[pressed=true]:border-light-primary/60 aria-[pressed=true]:text-light-primary sm:w-auto sm:border-light-outline-variant/50 sm:bg-light-surface/90 sm:px-3.5">
                         {{-- Ribbon wave icon (shown in Spiral mode to switch to Reel Flux) --}}
                         <svg data-layout-icon="reel" class="size-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M1.5 5.5c2.2 1.2 4.3 1.2 6.5 0s4.3-1.2 6.5 0v5c-2.2-1.2-4.3-1.2-6.5 0s-4.3 1.2-6.5 0v-5Z" />
