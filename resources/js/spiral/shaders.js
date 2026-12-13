@@ -160,7 +160,7 @@ void main() {
 
     float spinBoost = uSpinEnergy * (0.28 + 0.72 * spiralFocus) * spiralAmt;
     float spiralPrism = spiralFocus * (0.95 + uSpinEnergy * 0.65) + uSpinEnergy * 0.24 * fresnel;
-    float mobileEdgeScale = mix(1.0, 0.62, uMobileT);
+    float mobileEdgeScale = mix(1.0, 0.46, uMobileT);
     float reelPrism = reelEdgeGlow * 0.78 * mobileEdgeScale;
     float prism = mix(spiralPrism, reelPrism, uMorph);
 

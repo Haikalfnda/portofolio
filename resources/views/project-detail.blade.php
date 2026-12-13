@@ -43,10 +43,10 @@
             </noscript>
         </main>
 
-        {{-- Minimal top bar: Back link on left, Theme toggle only on right --}}
+        {{-- Minimal Liquid Glass top bar: Back link on left, Theme toggle only on right --}}
         <header class="pointer-events-none relative z-30 flex select-none items-center justify-between gap-gutter-sm px-gutter-md pt-[max(14px,env(safe-area-inset-top))] sm:px-gutter-xl sm:pt-gutter-lg">
             <a href="{{ route('portfolio') }}"
-                class="ring-chrome-btn pointer-events-auto inline-flex min-h-11 shrink-0 items-center gap-gutter-xs rounded px-3.5 font-label text-[11px] uppercase backdrop-blur-sm sm:gap-gutter-sm sm:px-gutter-md sm:text-label-md">
+                class="ring-chrome-btn pointer-events-auto inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 font-headline text-xs font-medium tracking-tight sm:gap-2 sm:text-sm">
                 <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                     <path d="M10 3L5 8l5 5" />
                 </svg>
@@ -54,7 +54,7 @@
             </a>
 
             <button id="btn-theme-toggle" type="button" data-theme-toggle aria-label="Ganti ke tema terang" aria-pressed="true"
-                class="ring-chrome-btn pointer-events-auto inline-flex size-11 shrink-0 items-center justify-center rounded backdrop-blur-sm">
+                class="ring-chrome-btn pointer-events-auto inline-flex size-11 shrink-0 items-center justify-center rounded-full">
                 <svg data-theme-icon="moon" class="hidden size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M13.5 9.8A5.6 5.6 0 0 1 6.2 2.5a5.6 5.6 0 1 0 7.3 7.3Z" />
                 </svg>
@@ -65,22 +65,22 @@
             </button>
         </header>
 
-        {{-- Bottom editorial chrome: stacked counter/title on mobile, inline on desktop, arrows on right --}}
+        {{-- Bottom Liquid Glass chrome: counter/title pill left, circular glass arrows right --}}
         <footer id="ring-bottom-chrome" class="pointer-events-none relative z-30 flex select-none items-end justify-between gap-gutter-sm px-gutter-md pb-[max(16px,env(safe-area-inset-bottom))] sm:items-center sm:gap-gutter-md sm:px-gutter-xl sm:pb-gutter-lg">
-            <div class="pointer-events-auto flex min-w-0 flex-col gap-0.5 font-label text-[11px] leading-4 sm:flex-row sm:items-baseline sm:gap-gutter-sm sm:text-label-md">
-                <span id="ring-counter" class="shrink-0 font-medium tabular-nums">{{ $project['number'] }} / {{ $total }}</span>
-                <span id="ring-caption-title" class="truncate uppercase" style="color: var(--stage-muted)">({{ mb_strtoupper($project['title']) }})</span>
+            <div class="ring-chrome-btn pointer-events-auto flex min-w-0 flex-col gap-0.5 rounded-2xl px-3.5 py-2 font-headline text-xs leading-4 tracking-tight sm:flex-row sm:items-baseline sm:gap-2.5 sm:rounded-full sm:px-4 sm:py-2.5 sm:text-sm">
+                <span id="ring-counter" class="shrink-0 font-semibold tabular-nums">{{ $project['number'] }} / {{ $total }}</span>
+                <span id="ring-caption-title" class="truncate font-medium" style="color: var(--stage-muted)">{{ $project['title'] }}</span>
             </div>
 
-            <div class="pointer-events-auto flex shrink-0 items-center gap-gutter-xs" role="group" aria-label="Navigasi panel cincin">
+            <div class="pointer-events-auto flex shrink-0 items-center gap-1.5 sm:gap-2" role="group" aria-label="Navigasi panel cincin">
                 <button id="btn-ring-prev" type="button" aria-label="Panel sebelumnya"
-                    class="ring-chrome-ghost inline-flex size-11 items-center justify-center rounded border border-[var(--stage-border)] bg-[var(--stage-surface)] backdrop-blur-sm sm:border-transparent sm:bg-transparent sm:backdrop-blur-none">
+                    class="ring-chrome-ghost inline-flex size-11 items-center justify-center rounded-full">
                     <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M12.5 8h-9M7 4.5 3.5 8 7 11.5" />
                     </svg>
                 </button>
                 <button id="btn-ring-next" type="button" aria-label="Panel berikutnya"
-                    class="ring-chrome-ghost inline-flex size-11 items-center justify-center rounded border border-[var(--stage-border)] bg-[var(--stage-surface)] backdrop-blur-sm sm:border-transparent sm:bg-transparent sm:backdrop-blur-none">
+                    class="ring-chrome-ghost inline-flex size-11 items-center justify-center rounded-full">
                     <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" />
                     </svg>

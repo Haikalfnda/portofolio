@@ -34,17 +34,17 @@ export function applyAdaptiveChrome(pageEl, hexColor) {
 
     pageEl.style.setProperty('--stage-bg', hexColor);
     if (light) {
-        pageEl.style.setProperty('--stage-fg', '#141816');
-        pageEl.style.setProperty('--stage-muted', '#434d46');
-        pageEl.style.setProperty('--stage-border', 'rgba(20, 24, 22, 0.18)');
-        pageEl.style.setProperty('--stage-surface', `rgba(${Math.min(255, r + 8)}, ${Math.min(255, g + 8)}, ${Math.min(255, b + 8)}, 0.88)`);
-        pageEl.style.setProperty('--stage-surface-hover', 'rgba(20, 24, 22, 0.09)');
+        pageEl.style.setProperty('--stage-fg', '#101622');
+        pageEl.style.setProperty('--stage-muted', '#465164');
+        pageEl.style.setProperty('--stage-border', 'rgba(255, 255, 255, 0.88)');
+        pageEl.style.setProperty('--stage-surface', `rgba(${Math.min(255, r + 8)}, ${Math.min(255, g + 8)}, ${Math.min(255, b + 8)}, 0.72)`);
+        pageEl.style.setProperty('--stage-surface-hover', 'rgba(255, 255, 255, 0.92)');
     } else {
-        pageEl.style.setProperty('--stage-fg', '#f3f5f7');
-        pageEl.style.setProperty('--stage-muted', '#a5adb8');
-        pageEl.style.setProperty('--stage-border', 'rgba(243, 245, 247, 0.18)');
-        pageEl.style.setProperty('--stage-surface', `rgba(${Math.min(255, r + 14)}, ${Math.min(255, g + 14)}, ${Math.min(255, b + 14)}, 0.86)`);
-        pageEl.style.setProperty('--stage-surface-hover', 'rgba(243, 245, 247, 0.12)');
+        pageEl.style.setProperty('--stage-fg', '#f1f5f9');
+        pageEl.style.setProperty('--stage-muted', '#9aa8bd');
+        pageEl.style.setProperty('--stage-border', 'rgba(255, 255, 255, 0.2)');
+        pageEl.style.setProperty('--stage-surface', 'rgba(255, 255, 255, 0.1)');
+        pageEl.style.setProperty('--stage-surface-hover', 'rgba(255, 255, 255, 0.18)');
     }
 
     return light;

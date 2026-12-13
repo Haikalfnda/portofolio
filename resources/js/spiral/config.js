@@ -35,9 +35,9 @@ export const MESH_ROWS = 8;
 export const GLASS_MARGIN_X = 0.022;
 export const GLASS_MARGIN_Y = 0.062;
 
-// Page background colours normalized for subtle far-side card depth fade
-export const PAGE_BG_RGB = [246 / 255, 251 / 255, 242 / 255];
-export const PAGE_BG_DARK_RGB = [11 / 255, 12 / 255, 14 / 255];
+// Page background colours normalized for subtle far-side card depth fade (Liquid Glass light & dark)
+export const PAGE_BG_RGB = [244 / 255, 246 / 255, 250 / 255];
+export const PAGE_BG_DARK_RGB = [9 / 255, 11 / 255, 16 / 255];
 
 // Motion and input
 export const AUTO_SPEED = 0.0036; // radians per frame while auto rotating

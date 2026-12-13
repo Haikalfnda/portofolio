@@ -16,7 +16,7 @@
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-light-surface font-body text-light-on-surface antialiased transition-colors duration-300 selection:bg-light-primary-container selection:text-light-on-primary-container">
+<body class="liquid-glass-stage font-body text-light-on-surface antialiased transition-colors duration-300 selection:bg-light-primary-container selection:text-light-on-primary-container">
     <div class="relative flex min-h-dvh flex-col justify-between overflow-hidden">
 
         {{-- Spiral gallery. The canvas is pointer-only decoration of the same data;
@@ -31,7 +31,7 @@
                 <canvas id="spiral-canvas" class="block h-full w-full touch-none select-none" aria-hidden="true"></canvas>
 
                 <div id="spiral-loading" role="status" class="pointer-events-none absolute inset-0 flex items-center justify-center">
-                    <span class="rounded border border-light-outline-variant bg-light-surface/90 px-gutter-md py-gutter-xs font-label text-label-md text-light-on-surface-variant">Memuat galeri...</span>
+                    <span class="liquid-glass rounded-full px-4 py-2 font-headline text-sm font-medium text-light-on-surface-variant">Memuat galeri...</span>
                 </div>
 
                 <div id="spiral-error" role="alert" class="hidden absolute inset-0 overflow-y-auto px-gutter-lg pt-28 pb-32">
@@ -78,44 +78,44 @@
         </main>
 
         <header class="pointer-events-none relative z-20 flex items-center justify-between gap-gutter-sm px-gutter-md pt-[max(16px,env(safe-area-inset-top))] sm:gap-gutter-md sm:px-gutter-xl sm:pt-gutter-lg">
-            <h1 class="pointer-events-auto flex shrink-0 items-center gap-gutter-xs rounded border border-light-outline-variant/60 bg-light-surface/92 px-gutter-sm py-1 font-label text-[11px] leading-4 text-light-on-surface uppercase whitespace-nowrap sm:rounded-sm sm:border-transparent sm:bg-light-surface/90 sm:px-gutter-xs sm:py-0.5 sm:text-label-md">
-                <span class="inline-block size-1.5 border border-light-on-surface-variant" aria-hidden="true"></span>
+            <h1 class="liquid-glass pointer-events-auto flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 font-headline text-xs leading-4 font-semibold tracking-tight text-light-on-surface whitespace-nowrap sm:px-4 sm:py-2 sm:text-sm">
+                <span class="inline-block size-1.5 rounded-full bg-current opacity-60" aria-hidden="true"></span>
                 <span aria-hidden="true">Haikal Alfonda</span>
                 <span class="sr-only">{{ $owner['name'] }}, {{ $owner['role'] }}</span>
             </h1>
 
-            <span class="hidden font-label text-label-md text-light-on-surface-variant sm:inline" aria-hidden="true">+</span>
+            <span class="hidden font-headline text-sm font-medium text-light-on-surface-variant sm:inline" aria-hidden="true">+</span>
 
-            <p class="pointer-events-auto flex shrink-0 items-center gap-gutter-xs rounded border border-light-outline-variant/60 bg-light-surface/92 px-gutter-sm py-1 text-right font-label text-[11px] leading-4 text-light-on-surface-variant uppercase whitespace-nowrap sm:rounded-sm sm:border-transparent sm:bg-light-surface/90 sm:px-gutter-xs sm:py-0.5 sm:text-label-md">
+            <p class="liquid-glass pointer-events-auto flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-right font-headline text-xs leading-4 font-medium tracking-tight text-light-on-surface-variant whitespace-nowrap sm:px-4 sm:py-2 sm:text-sm">
                 <span>{{ $owner['header_note'] }}</span>
-                <span class="inline-block size-1.5 shrink-0 border border-light-on-surface-variant" aria-hidden="true"></span>
+                <span class="inline-block size-1.5 shrink-0 rounded-full bg-current opacity-60" aria-hidden="true"></span>
             </p>
         </header>
 
         <footer class="pointer-events-none relative z-20 flex items-center justify-between gap-gutter-xs px-gutter-md pb-[max(16px,env(safe-area-inset-bottom))] sm:gap-gutter-md sm:px-gutter-xl sm:pb-gutter-lg">
             <button id="btn-open-about" type="button" data-open-dialog="about-modal"
-                class="focus-ring group pointer-events-auto inline-flex min-h-11 items-center gap-gutter-xs rounded border border-light-outline-variant/65 bg-light-surface/95 px-3 text-light-on-surface-variant transition-colors duration-120 ease-state-change hover:text-light-primary active:translate-y-px sm:border-transparent sm:bg-light-surface/90 sm:px-gutter-sm">
-                <span class="inline-block size-1.5 border border-current transition-colors duration-120 group-hover:bg-current" aria-hidden="true"></span>
-                <span class="font-label text-[11px] uppercase sm:text-label-md">Tentang</span>
+                class="liquid-glass focus-ring group pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 font-headline text-xs font-medium tracking-tight text-light-on-surface active:translate-y-px sm:px-4 sm:text-sm">
+                <span class="inline-block size-1.5 rounded-full border border-current transition-colors duration-120 group-hover:bg-current" aria-hidden="true"></span>
+                <span>Tentang</span>
             </button>
 
-            <div class="pointer-events-auto inline-flex items-center gap-gutter-xs" role="group" aria-label="Kontrol galeri, animasi, dan tema">
+            <div class="pointer-events-auto inline-flex items-center gap-1.5 sm:gap-2" role="group" aria-label="Kontrol galeri, animasi, dan tema">
                 @if ($projects->isNotEmpty())
                     <button id="btn-toggle-motion" type="button" aria-label="Jeda animasi galeri"
-                        class="focus-ring inline-flex size-11 shrink-0 items-center justify-center rounded border border-light-outline-variant/65 bg-light-surface/95 text-light-on-surface-variant transition-colors duration-120 ease-state-change hover:border-light-outline hover:bg-light-surface-container hover:text-light-primary active:translate-y-px sm:border-light-outline-variant/50 sm:bg-light-surface/90">
-                        <svg data-icon="pause" class="size-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="4" y="3" width="2.5" height="10" /><rect x="9.5" y="3" width="2.5" height="10" /></svg>
+                        class="liquid-glass focus-ring inline-flex size-11 shrink-0 items-center justify-center rounded-full text-light-on-surface active:translate-y-px">
+                        <svg data-icon="pause" class="size-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="4" y="3" width="2.5" height="10" rx="0.8" /><rect x="9.5" y="3" width="2.5" height="10" rx="0.8" /></svg>
                         <svg data-icon="play" class="hidden size-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 3l8 5-8 5z" /></svg>
                     </button>
 
                     <button id="btn-toggle-layout" type="button" aria-label="Ganti ke animasi Reel Flux" aria-pressed="false"
-                        class="focus-ring inline-flex size-11 shrink-0 items-center justify-center gap-gutter-xs rounded border border-light-outline-variant/65 bg-light-surface/95 text-light-on-surface-variant transition-colors duration-120 ease-state-change hover:border-light-outline hover:bg-light-surface-container hover:text-light-primary active:translate-y-px aria-[pressed=true]:border-light-primary/60 aria-[pressed=true]:text-light-primary sm:w-auto sm:border-light-outline-variant/50 sm:bg-light-surface/90 sm:px-3.5">
+                        class="liquid-glass focus-ring inline-flex size-11 shrink-0 items-center justify-center rounded-full text-light-on-surface active:translate-y-px">
                         {{-- Ribbon wave icon (shown in Spiral mode to switch to Reel Flux) --}}
-                        <svg data-layout-icon="reel" class="size-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <svg data-layout-icon="reel" class="size-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M1.5 5.5c2.2 1.2 4.3 1.2 6.5 0s4.3-1.2 6.5 0v5c-2.2-1.2-4.3-1.2-6.5 0s-4.3 1.2-6.5 0v-5Z" />
                             <path d="M5.8 6.2v4.3M10.2 5.4v4.3" />
                         </svg>
                         {{-- 3D Spiral helix icon (shown in Reel Flux mode to switch back to Spiral 3D) --}}
-                        <svg data-layout-icon="spiral" class="hidden size-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <svg data-layout-icon="spiral" class="hidden size-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <ellipse cx="8" cy="4.2" rx="5.2" ry="2" />
                             <path d="M2.8 4.2c0 2.6 10.4 2.6 10.4 5.2s-10.4 2.6-10.4 2.4" />
                             <ellipse cx="8" cy="11.8" rx="5.2" ry="2" />
@@ -124,7 +124,7 @@
                 @endif
 
                 <button id="btn-theme-toggle" type="button" data-theme-toggle aria-label="Ganti ke tema gelap" aria-pressed="false"
-                    class="focus-ring inline-flex size-11 shrink-0 items-center justify-center rounded border border-light-outline-variant/65 bg-light-surface/95 text-light-on-surface-variant transition-colors duration-120 ease-state-change hover:border-light-outline hover:bg-light-surface-container hover:text-light-primary active:translate-y-px sm:border-light-outline-variant/50 sm:bg-light-surface/90">
+                    class="liquid-glass focus-ring inline-flex size-11 shrink-0 items-center justify-center rounded-full text-light-on-surface active:translate-y-px">
                     <svg data-theme-icon="moon" class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M13.5 9.8A5.6 5.6 0 0 1 6.2 2.5a5.6 5.6 0 1 0 7.3 7.3Z" />
                     </svg>
@@ -136,9 +136,9 @@
             </div>
 
             <button id="btn-open-contact" type="button" data-open-dialog="contact-modal"
-                class="focus-ring group pointer-events-auto inline-flex min-h-11 items-center gap-gutter-xs rounded border border-light-outline-variant/65 bg-light-surface/95 px-3 text-light-on-surface-variant transition-colors duration-120 ease-state-change hover:text-light-primary active:translate-y-px sm:border-transparent sm:bg-light-surface/90 sm:px-gutter-sm">
-                <span class="font-label text-[11px] uppercase sm:text-label-md">Kontak</span>
-                <span class="inline-block size-1.5 border border-current transition-colors duration-120 group-hover:bg-current" aria-hidden="true"></span>
+                class="liquid-glass focus-ring group pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 font-headline text-xs font-medium tracking-tight text-light-on-surface active:translate-y-px sm:px-4 sm:text-sm">
+                <span>Kontak</span>
+                <span class="inline-block size-1.5 rounded-full border border-current transition-colors duration-120 group-hover:bg-current" aria-hidden="true"></span>
             </button>
         </footer>
 
@@ -169,7 +169,7 @@
             <p id="modal-desc" class="pt-gutter-xs font-body text-body-md text-pretty text-light-on-surface-variant"></p>
             <div class="pt-gutter-sm">
                 <a id="modal-view-detail" href="{{ $projects[0]['url'] ?? '#' }}"
-                    class="focus-ring inline-flex min-h-11 w-full items-center justify-center rounded bg-light-primary px-gutter-md font-body text-label-lg text-light-on-primary transition-colors duration-120 ease-state-change hover:bg-light-primary-container active:translate-y-px">
+                    class="focus-ring inline-flex min-h-11 w-full items-center justify-center rounded-full bg-light-primary px-gutter-md font-headline text-label-lg text-light-on-primary transition-colors duration-120 ease-state-change hover:bg-light-primary-container active:translate-y-px">
                     View Detail
                 </a>
             </div>
@@ -180,14 +180,14 @@
     <x-dialog id="about-modal" labelledby="about-title" width="max-w-md">
         <div class="flex flex-col gap-gutter-md p-gutter-lg">
             <div class="flex items-center justify-between">
-                <span class="font-label text-label-md text-light-primary uppercase">Tentang</span>
+                <span class="font-headline text-label-md font-semibold text-light-secondary">Tentang</span>
                 <x-close-button />
             </div>
             <h2 id="about-title" class="font-headline text-title-lg text-light-on-surface">{{ $owner['name'] }}</h2>
             <p class="font-body text-body-md text-pretty text-light-on-surface-variant">{{ $owner['bio'] }}</p>
             <ul class="flex flex-wrap gap-gutter-xs" aria-label="Keahlian">
                 @foreach ($owner['skills'] as $skill)
-                    <li class="rounded-full border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-xs font-label text-label-md">{{ $skill }}</li>
+                    <li class="liquid-glass rounded-full px-3.5 py-1 font-headline text-xs font-medium text-light-on-surface">{{ $skill }}</li>
                 @endforeach
             </ul>
         </div>
@@ -197,21 +197,21 @@
     <x-dialog id="contact-modal" labelledby="contact-title" width="max-w-sm">
         <div class="flex flex-col gap-gutter-md p-gutter-lg">
             <div class="flex items-center justify-between">
-                <h2 id="contact-title" class="font-label text-label-md text-light-primary uppercase">Kontak</h2>
+                <h2 id="contact-title" class="font-headline text-label-md font-semibold text-light-secondary">Kontak</h2>
                 <x-close-button />
             </div>
             <ul class="flex flex-col">
                 <li>
-                    <a href="mailto:{{ $contact['email'] }}" class="focus-ring inline-flex min-h-11 items-center rounded font-body text-body-md text-light-on-surface underline-offset-4 hover:text-light-primary hover:underline">{{ $contact['email'] }}</a>
+                    <a href="mailto:{{ $contact['email'] }}" class="focus-ring inline-flex min-h-11 items-center rounded-lg font-headline text-body-md font-medium text-light-on-surface underline-offset-4 hover:text-light-secondary hover:underline">{{ $contact['email'] }}</a>
                 </li>
                 @foreach ($contact['links'] as $link)
                     <li>
-                        <a href="{{ $link['url'] }}" target="_blank" rel="noopener noreferrer" class="focus-ring inline-flex min-h-11 items-center rounded font-label text-label-md text-light-secondary underline-offset-4 hover:underline">{{ $link['label'] }}</a>
+                        <a href="{{ $link['url'] }}" target="_blank" rel="noopener noreferrer" class="focus-ring inline-flex min-h-11 items-center rounded-lg font-headline text-label-md text-light-secondary underline-offset-4 hover:underline">{{ $link['label'] }}</a>
                     </li>
                 @endforeach
             </ul>
             <button id="btn-copy-email" type="button" data-email="{{ $contact['email'] }}"
-                class="focus-ring inline-flex min-h-11 items-center justify-center rounded bg-light-primary px-gutter-md font-body text-label-lg text-light-on-primary transition-colors duration-120 ease-state-change hover:bg-light-primary-container active:translate-y-px">
+                class="focus-ring inline-flex min-h-11 items-center justify-center rounded-full bg-light-primary px-gutter-md font-headline text-label-lg text-light-on-primary transition-colors duration-120 ease-state-change hover:bg-light-primary-container active:translate-y-px">
                 <span id="copy-email-label">Salin Email</span>
             </button>
             <p id="copy-email-status" class="sr-only" aria-live="polite"></p>

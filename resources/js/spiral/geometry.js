@@ -52,18 +52,19 @@ export function viewLayoutFor(width, height) {
     const cameraZ = Math.max(MIN_CAMERA_DISTANCE, fitWidth);
 
     // Reel Flux horizontal ribbon proportions at z = 0:
-    // Desktop: 42% width, 5:3 ratio, dramatic 26% edge flare (HorizonX defaults).
-    // Portrait mobile: 68% width, taller 1.48 ratio, smoother concave curve & wider flank visibility.
+    // Desktop: 42% width, native landscape ratio, 26% edge flare zone.
+    // Portrait mobile: 78% crisp unstretched width, wide 80% flat center rail,
+    // and subtle 0.42 edge flare so cards glide upright without lopsided stretching.
     const worldHalfH = cameraZ * tanHalfFov;
     const worldHalfW = worldHalfH * aspect;
     const worldW = worldHalfW * 2;
-    const reelCardWidth = worldW * lerp(0.42, 0.68, mobileT);
-    const reelAspect = lerp(1.66, 1.48, mobileT);
-    const reelCardHeight = Math.min(reelCardWidth / reelAspect, worldHalfH * lerp(1.06, 0.94, mobileT));
+    const reelCardWidth = worldW * lerp(0.42, 0.78, mobileT);
+    const reelAspect = lerp(1.74, 1.72, mobileT);
+    const reelCardHeight = Math.min(reelCardWidth / reelAspect, worldHalfH * lerp(1.06, 0.88, mobileT));
     const reelGap = worldW * Math.max(9 / Math.max(width, 320), 0.007);
     const reelStepX = reelCardWidth + reelGap;
-    const reelEdgeStart = lerp(0.48, 0.65, mobileT);
-    const reelFlareAmp = lerp(1.12, 0.62, mobileT);
+    const reelEdgeStart = lerp(0.48, 0.8, mobileT);
+    const reelFlareAmp = lerp(1.12, 0.42, mobileT);
 
     return {
         width,

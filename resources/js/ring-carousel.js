@@ -182,17 +182,17 @@ function initRingCarousel() {
             face.style.color = poster.fg;
             face.innerHTML = `
                 <span class="flex h-full w-full flex-col justify-between p-4 text-left sm:p-10">
-                    <span class="flex items-center justify-between font-label text-[10px] tracking-wider uppercase opacity-80 sm:text-xs">
-                        <span>${panel.displayNumber} / ${totalStr}</span>
-                        <span>${escapeHtml(panel.year)}</span>
+                    <span class="flex items-center justify-between font-headline text-[11px] font-medium opacity-80 sm:text-xs">
+                        <span class="tabular-nums">${panel.displayNumber} / ${totalStr}</span>
+                        <span class="tabular-nums">${escapeHtml(panel.year)}</span>
                     </span>
                     <span class="flex items-baseline gap-2 sm:gap-3">
                         <span class="font-headline text-4xl leading-none font-semibold tracking-tight sm:text-8xl" style="color: ${poster.accent}">${panel.displayNumber}</span>
-                        <span class="font-label text-[10px] tracking-widest uppercase opacity-65 sm:text-xs">${escapeHtml(poster.label)}</span>
+                        <span class="font-headline text-[11px] font-medium opacity-65 sm:text-xs">${escapeHtml(poster.label)}</span>
                     </span>
                     <span class="flex flex-col gap-1 border-t pt-2.5 sm:gap-1.5 sm:pt-4" style="border-color: currentColor">
-                        <span class="font-headline text-sm leading-snug font-medium sm:text-2xl">${escapeHtml(panel.title)}</span>
-                        <span class="truncate font-label text-[10px] opacity-80 sm:text-xs">${escapeHtml(panel.stack)}</span>
+                        <span class="font-headline text-sm leading-snug font-semibold tracking-tight sm:text-2xl">${escapeHtml(panel.title)}</span>
+                        <span class="truncate font-headline text-[11px] opacity-80 sm:text-xs">${escapeHtml(panel.stack)}</span>
                     </span>
                 </span>
             `;
@@ -205,7 +205,7 @@ function initRingCarousel() {
         if (!panel) return;
 
         if (counterEl) counterEl.textContent = `${panel.displayNumber} / ${totalStr}`;
-        if (captionTitleEl) captionTitleEl.textContent = `(${panel.title.toUpperCase()})`;
+        if (captionTitleEl) captionTitleEl.textContent = panel.title;
         if (statusEl) statusEl.textContent = `Panel ${panel.displayNumber} dari ${totalStr}: ${panel.title}`;
 
         if (updateUrl && panel.url) {

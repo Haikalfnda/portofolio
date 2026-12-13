@@ -139,6 +139,9 @@ export function initSpiral() {
 
     function setAutoRotate(enabled) {
         state.autoRotate = enabled;
+        if (!enabled && state.morph > 0.5) {
+            state.targetAngle = Math.round(state.currentAngle / state.view.cardStep) * state.view.cardStep;
+        }
         if (!motionBtn) return;
         motionBtn.setAttribute('aria-label', enabled ? 'Jeda animasi galeri' : 'Putar animasi galeri');
         motionBtn.querySelector('[data-icon="pause"]')?.classList.toggle('hidden', !enabled);
@@ -211,7 +214,9 @@ export function initSpiral() {
 
         if (!state.isDragging) {
             if (state.autoRotate && !state.morphAnim) {
-                const autoStep = lerp(AUTO_SPEED, AUTO_SPEED * 0.56, state.morph);
+                // Keep Reel Flux glide tempo identical across desktop and mobile cardStep sizes.
+                const reelAutoStep = 0.0026 * state.view.cardStep;
+                const autoStep = lerp(AUTO_SPEED, reelAutoStep, state.morph);
                 state.targetAngle += autoStep;
             }
             const settle = lerp(EASING, 0.095, state.morph);
@@ -260,11 +265,12 @@ export function initSpiral() {
         state.lastX = e.clientX;
         state.lastY = e.clientY;
 
-        // Match 1:1 horizontal pixel tracking on Reel Flux while preserving 3D drag feel on Spiral.
+        // Match 1:1 horizontal pixel tracking on Reel Flux; also allow vertical phone swipes smoothly.
         const pxPerReelSlot = (state.view.reelStepX / Math.max(0.001, state.view.worldHalfW * 2)) * state.view.width;
         const reelDragX = state.view.cardStep / Math.max(120, pxPerReelSlot);
         const dragSpeedX = lerp(DRAG_SPEED_X, reelDragX, state.morph);
-        const dragSpeedY = lerp(DRAG_SPEED_Y, 0, state.morph);
+        const verticalRibbonAssist = state.morph > 0.5 && Math.abs(dy) > Math.abs(dx) * 1.25 ? reelDragX * 0.72 : 0;
+        const dragSpeedY = lerp(DRAG_SPEED_Y, verticalRibbonAssist, state.morph);
 
         const angleDelta = -(dx * dragSpeedX + dy * dragSpeedY);
         state.currentAngle += angleDelta;
@@ -282,10 +288,15 @@ export function initSpiral() {
             const index = hit ? hit.projectIndex : state.activeIndex;
             if (index >= 0) openProject(projects[index], index, total);
         } else if (state.morph > 0.35) {
-            // Inertial coast on Reel Flux flick so the sine wave ripples and gradually settles flat.
+            // Inertial coast on Reel Flux flick; snap cleanly to a centered card when paused or on mobile touch.
             const maxFling = state.view.cardStep * 2.2;
             const coast = Math.max(-maxFling, Math.min(maxFling, state.dragAngleVel * 8.5));
-            state.targetAngle = state.currentAngle + coast;
+            const projected = state.currentAngle + coast;
+            if (!state.autoRotate || e.pointerType === 'touch') {
+                state.targetAngle = Math.round(projected / state.view.cardStep) * state.view.cardStep;
+            } else {
+                state.targetAngle = projected;
+            }
         }
     });
 

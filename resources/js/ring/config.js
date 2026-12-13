@@ -2,8 +2,8 @@
 | HorizonX-matched geometry, choreography timing, and poster styles for the
 | 3D cylindrical focal ring carousel on the project detail page.
 */
-export const DARK_STAGE_HEX = '#0b0b0c';
-export const LIGHT_STAGE_HEX = '#f6fbf2';
+export const DARK_STAGE_HEX = '#090b10';
+export const LIGHT_STAGE_HEX = '#f4f6fa';
 
 export const RING_CONFIG = {
     focusWidthRatio: 0.48, // bounded floating focal frame width (~50% viewport, never full screen)
@@ -27,12 +27,12 @@ export const RING_CONFIG = {
     idleRestMs: 10000, // waits 10 seconds completely still before spinning again
 };
 
-// Editorial typographic poster palettes for projects without screenshots yet.
+// Editorial typographic poster palettes for projects without screenshots yet (Liquid Glass tones).
 export const PANEL_POSTERS = [
     { bg: '#2049f6', fg: '#ffffff', accent: '#c9d7ff', label: 'Aa' },
-    { bg: '#ecebe6', fg: '#191b1f', accent: '#2049f6', label: 'No' },
-    { bg: '#16181c', fg: '#f4f6f8', accent: '#4ade80', label: 'No' },
+    { bg: '#eceef4', fg: '#111622', accent: '#2049f6', label: 'No' },
+    { bg: '#141822', fg: '#f1f5f9', accent: '#7dd3fc', label: 'No' },
     { bg: '#c92a2a', fg: '#ffffff', accent: '#ffd5d5', label: 'No' },
-    { bg: '#00652c', fg: '#ffffff', accent: '#d3ffd5', label: 'No' },
-    { bg: '#1b254b', fg: '#ffffff', accent: '#7dd3fc', label: 'No' },
+    { bg: '#141822', fg: '#f1f5f9', accent: '#7dd3fc', label: 'No' },
+    { bg: '#e8eef6', fg: '#0f172a', accent: '#1d4ed8', label: 'No' },
 ];

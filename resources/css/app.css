@@ -3,34 +3,34 @@
 @source '../../storage/framework/views/*.php';
 
 /*
-| Design tokens for both light (sage paper) and dark (deep matte obsidian) themes.
-| Overriding these custom properties under html[data-theme="dark"] keeps every
-| header, button, modal, and focus ring working in both modes with WCAG AA contrast.
+| Liquid Glass design tokens for Light (frosted crystal studio) and Dark (smoked obsidian glass).
+| All UI text tokens share Space Grotesk to match the project card typography uniformly.
+| Every foreground/background pairing meets or exceeds WCAG AA contrast (>= 4.5:1).
 */
 @theme {
-    --color-light-primary: #00652c;
+    --color-light-primary: #182234;
     --color-light-on-primary: #ffffff;
-    --color-light-primary-container: #15803d;
-    --color-light-on-primary-container: #d3ffd5;
-    --color-light-secondary: #006399;
+    --color-light-primary-container: #273752;
+    --color-light-on-primary-container: #eef4ff;
+    --color-light-secondary: #1d4ed8;
     --color-light-on-secondary: #ffffff;
-    --color-light-error: #ba1a1a;
-    --color-light-background: #f6fbf2;
-    --color-light-on-background: #181d17;
-    --color-light-surface: #f6fbf2;
+    --color-light-error: #be123c;
+    --color-light-background: #f4f6fa;
+    --color-light-on-background: #101622;
+    --color-light-surface: #f4f6fa;
     --color-light-surface-container-lowest: #ffffff;
-    --color-light-surface-container-low: #f0f5ec;
-    --color-light-surface-container: #eaefe6;
-    --color-light-surface-container-high: #e4eae1;
-    --color-light-on-surface: #181d17;
-    --color-light-on-surface-variant: #3f493f;
-    --color-light-outline: #6f7a6e;
-    --color-light-outline-variant: #becabc;
-    --color-light-inverse-surface: #2c322c;
+    --color-light-surface-container-low: #edf1f7;
+    --color-light-surface-container: #e4eaf3;
+    --color-light-surface-container-high: #dae3ef;
+    --color-light-on-surface: #101622;
+    --color-light-on-surface-variant: #465164;
+    --color-light-outline: #7c899e;
+    --color-light-outline-variant: #cbd5e4;
+    --color-light-inverse-surface: #121826;
 
-    --radius-sm: 2px;
-    --radius-md: 4px;
-    --radius-lg: 8px;
+    --radius-sm: 6px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
 
     --spacing-gutter-xs: 4px;
     --spacing-gutter-sm: 8px;
@@ -39,54 +39,90 @@
     --spacing-gutter-xl: 32px;
     --spacing-section: 64px;
 
+    /* Unified Space Grotesk typography matching every project card */
     --font-headline: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
-    --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
-    --font-label: 'IBM Plex Mono', ui-monospace, monospace;
+    --font-body: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+    --font-label: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
 
     --text-headline-md: 24px;
     --text-headline-md--line-height: 30px;
-    --text-headline-md--letter-spacing: -0.3px;
-    --text-headline-md--font-weight: 500;
+    --text-headline-md--letter-spacing: -0.02em;
+    --text-headline-md--font-weight: 600;
     --text-title-lg: 20px;
     --text-title-lg--line-height: 28px;
-    --text-title-lg--letter-spacing: -0.2px;
-    --text-title-lg--font-weight: 500;
+    --text-title-lg--letter-spacing: -0.015em;
+    --text-title-lg--font-weight: 600;
     --text-body-md: 14px;
     --text-body-md--line-height: 22px;
+    --text-body-md--font-weight: 400;
     --text-label-lg: 14px;
     --text-label-lg--line-height: 20px;
-    --text-label-lg--font-weight: 500;
-    --text-label-md: 12px;
-    --text-label-md--line-height: 16px;
-    --text-label-md--letter-spacing: 0.4px;
+    --text-label-lg--font-weight: 600;
+    --text-label-md: 13px;
+    --text-label-md--line-height: 18px;
+    --text-label-md--letter-spacing: -0.005em;
     --text-label-md--font-weight: 500;
 
     --ease-state-change: ease-out;
     --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* Deep matte editorial dark theme tokens (all text pairings >= WCAG AA 4.5:1). */
+/* Smoked obsidian Liquid Glass dark theme tokens (all pairings >= WCAG AA 4.5:1). */
 :root[data-theme='dark'] {
     color-scheme: dark;
-    --color-light-primary: #4ade80;
-    --color-light-on-primary: #072111;
-    --color-light-primary-container: #22c55e;
-    --color-light-on-primary-container: #072111;
-    --color-light-secondary: #7dd3fc;
-    --color-light-on-secondary: #082032;
-    --color-light-error: #f87171;
-    --color-light-background: #0b0c0e;
-    --color-light-on-background: #f1f5f1;
-    --color-light-surface: #0b0c0e;
-    --color-light-surface-container-lowest: #14171a;
-    --color-light-surface-container-low: #191d21;
-    --color-light-surface-container: #20252a;
-    --color-light-surface-container-high: #282f35;
-    --color-light-on-surface: #f1f5f1;
-    --color-light-on-surface-variant: #b2bdb4;
-    --color-light-outline: #6d7a72;
-    --color-light-outline-variant: #2c3338;
+    --color-light-primary: #7dd3fc;
+    --color-light-on-primary: #07131f;
+    --color-light-primary-container: #38bdf8;
+    --color-light-on-primary-container: #07131f;
+    --color-light-secondary: #93c5fd;
+    --color-light-on-secondary: #081529;
+    --color-light-error: #fb7185;
+    --color-light-background: #090b10;
+    --color-light-on-background: #f1f5f9;
+    --color-light-surface: #090b10;
+    --color-light-surface-container-lowest: #121722;
+    --color-light-surface-container-low: #171e2c;
+    --color-light-surface-container: #1d2638;
+    --color-light-surface-container-high: #263147;
+    --color-light-on-surface: #f1f5f9;
+    --color-light-on-surface-variant: #b3c0d4;
+    --color-light-outline: #6b7c96;
+    --color-light-outline-variant: #293449;
     --color-light-inverse-surface: #000000;
+}
+
+:root {
+    --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.82) 0%, rgba(238, 243, 251, 0.56) 100%);
+    --glass-bg-hover: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(242, 247, 255, 0.78) 100%);
+    --glass-bg-active: linear-gradient(155deg, rgba(219, 234, 254, 0.9) 0%, rgba(224, 242, 254, 0.68) 100%);
+    --glass-border: rgba(255, 255, 255, 0.88);
+    --glass-border-outer: rgba(15, 23, 42, 0.09);
+    --glass-border-active: rgba(59, 130, 246, 0.45);
+    --glass-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.96),
+        inset 0 -1px 0 rgba(148, 163, 184, 0.16),
+        0 8px 24px -10px rgba(15, 23, 42, 0.18),
+        0 1px 2px rgba(15, 23, 42, 0.08);
+    --glass-dialog-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.88) 0%, rgba(244, 247, 253, 0.78) 100%);
+    --glass-stage-bg: radial-gradient(circle at 50% 42%, #ffffff 0%, #f4f6fa 52%, #e9eef6 100%);
+    --glass-active-ink: #1d4ed8;
+}
+
+:root[data-theme='dark'] {
+    --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.05) 100%);
+    --glass-bg-hover: linear-gradient(155deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.09) 100%);
+    --glass-bg-active: linear-gradient(155deg, rgba(125, 211, 252, 0.24) 0%, rgba(56, 189, 248, 0.1) 100%);
+    --glass-border: rgba(255, 255, 255, 0.2);
+    --glass-border-outer: rgba(255, 255, 255, 0.12);
+    --glass-border-active: rgba(125, 211, 252, 0.5);
+    --glass-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+        0 14px 32px -12px rgba(0, 0, 0, 0.7),
+        0 1px 2px rgba(0, 0, 0, 0.45);
+    --glass-dialog-bg: linear-gradient(160deg, rgba(22, 28, 42, 0.84) 0%, rgba(12, 16, 25, 0.78) 100%);
+    --glass-stage-bg: radial-gradient(circle at 50% 42%, #121723 0%, #090b10 58%, #06080c 100%);
+    --glass-active-ink: #7dd3fc;
 }
 
 @layer base {
@@ -109,10 +145,45 @@
     }
 }
 
+/* Luminous frosted Liquid Glass stage, controls, and modals */
+.liquid-glass-stage {
+    background-color: var(--color-light-surface);
+    background-image: var(--glass-stage-bg);
+}
+
+.liquid-glass {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), 0 0 0 1px var(--glass-border-outer);
+    backdrop-filter: blur(20px) saturate(185%);
+    -webkit-backdrop-filter: blur(20px) saturate(185%);
+    transition: background 180ms ease, border-color 180ms ease, color 160ms ease, transform 140ms ease, box-shadow 180ms ease;
+}
+
+a.liquid-glass:hover,
+button.liquid-glass:hover {
+    background: var(--glass-bg-hover);
+    color: var(--color-light-on-surface);
+}
+
+#btn-toggle-layout.liquid-glass[aria-pressed='true'] {
+    background: var(--glass-bg-active);
+    border-color: var(--glass-border-active);
+    color: var(--glass-active-ink);
+}
+
+.liquid-glass-dialog {
+    background: var(--glass-dialog-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), 0 0 0 1px var(--glass-border-outer);
+    backdrop-filter: blur(26px) saturate(190%);
+    -webkit-backdrop-filter: blur(26px) saturate(190%);
+}
+
 /* One focus treatment for every control, including the canvas. */
 @utility focus-ring {
     &:focus-visible {
-        outline: 2px solid var(--color-light-primary);
+        outline: 2px solid var(--color-light-secondary);
         outline-offset: 2px;
     }
 }
@@ -127,40 +198,42 @@
 }
 
 #spiral-canvas:focus-visible {
-    outline: 2px solid var(--color-light-primary);
+    outline: 2px solid var(--color-light-secondary);
     outline-offset: -6px;
 }
 
-/* Dialogs fade in so the jump from canvas to detail is not abrupt. */
+/* Dialogs fade in smoothly over a frosted glass backdrop. */
 dialog[open] {
     animation: dialog-in 240ms var(--ease-surface-enter);
 }
 
 dialog::backdrop {
-    background: color-mix(in oklab, var(--color-light-inverse-surface) 58%, transparent);
+    background: color-mix(in oklab, var(--color-light-inverse-surface) 44%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
 }
 
 @keyframes dialog-in {
     from {
         opacity: 0;
-        transform: translateY(8px);
+        transform: translateY(8px) scale(0.985);
     }
 }
 
 /*
 | 3D Cylindrical Ring Carousel stage (project detail page).
-| Adaptive chrome custom properties are updated dynamically from stage luminance
-| so text and buttons stay WCAG AA legible on any chosen stage colour.
+| Adaptive chrome custom properties keep contrast >= WCAG AA in both light and dark Liquid Glass themes.
 */
 .ring-page {
-    --stage-bg: #0b0c0e;
-    --stage-fg: #f3f5f7;
-    --stage-muted: #9da4ae;
-    --stage-border: rgba(243, 245, 247, 0.16);
-    --stage-surface: rgba(20, 23, 28, 0.84);
-    --stage-surface-hover: rgba(34, 39, 46, 0.94);
+    --stage-bg: #090b10;
+    --stage-fg: #f1f5f9;
+    --stage-muted: #9aa8bd;
+    --stage-border: rgba(255, 255, 255, 0.18);
+    --stage-surface: rgba(255, 255, 255, 0.1);
+    --stage-surface-hover: rgba(255, 255, 255, 0.18);
     --stage-panel-radius: 0px;
     background-color: var(--stage-bg);
+    background-image: var(--glass-stage-bg);
     color: var(--stage-fg);
     transition: background-color 240ms ease, color 240ms ease;
 }
@@ -208,7 +281,7 @@ dialog::backdrop {
     display: block;
     overflow: hidden;
     border-radius: var(--stage-panel-radius);
-    background: #14171a;
+    background: #121722;
     backface-visibility: visible;
     -webkit-backface-visibility: visible;
     box-shadow: 0 28px 64px -20px rgba(0, 0, 0, var(--ring-shadow-a, 0.55));
@@ -221,12 +294,12 @@ dialog::backdrop {
     inset: 0;
     border-radius: inherit;
     pointer-events: none;
-    background: var(--ring-dim-color, #050507);
+    background: var(--ring-dim-color, #05070c);
     opacity: var(--ring-dim, 0);
 }
 
 :root[data-theme='light'] .ring-panel-face::after {
-    background: #eaf1e6;
+    background: #e9eef6;
 }
 
 .ring-panel:focus-visible {
@@ -253,13 +326,16 @@ dialog::backdrop {
 
 .ring-chrome-btn {
     color: var(--stage-fg);
-    border: 1px solid var(--stage-border);
-    background-color: var(--stage-surface);
-    transition: background-color 140ms ease, border-color 140ms ease, opacity 180ms ease;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), 0 0 0 1px var(--glass-border-outer);
+    backdrop-filter: blur(20px) saturate(185%);
+    -webkit-backdrop-filter: blur(20px) saturate(185%);
+    transition: background 160ms ease, border-color 160ms ease, opacity 180ms ease;
 }
 
 .ring-chrome-btn:hover {
-    background-color: var(--stage-surface-hover);
+    background: var(--glass-bg-hover);
 }
 
 .ring-chrome-btn:focus-visible {
@@ -269,14 +345,16 @@ dialog::backdrop {
 
 .ring-chrome-ghost {
     color: var(--stage-fg);
-    background: transparent;
-    border: 1px solid transparent;
-    transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), 0 0 0 1px var(--glass-border-outer);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    transition: background 160ms ease, border-color 160ms ease, opacity 140ms ease;
 }
 
 .ring-chrome-ghost:hover {
-    border-color: var(--stage-border);
-    background-color: var(--stage-surface);
+    background: var(--glass-bg-hover);
 }
 
 .ring-chrome-ghost:focus-visible {

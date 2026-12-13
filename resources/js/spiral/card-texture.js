@@ -14,7 +14,7 @@ const PAD_TOP = 72;
 const PAD_BOTTOM = 74;
 
 const FONT_HEADLINE = '"Space Grotesk", ui-sans-serif, system-ui, sans-serif';
-const FONT_MONO = '"IBM Plex Mono", ui-monospace, monospace';
+const FONT_LABEL = '"Space Grotesk", ui-sans-serif, system-ui, sans-serif';
 
 export function renderCardCanvas(project, index, total, size, thumbnail = null) {
     const canvas = document.createElement('canvas');
@@ -60,7 +60,7 @@ function drawHeader(ctx, theme, number, total, year) {
 
     ctx.textBaseline = 'top';
     ctx.textAlign = 'left';
-    ctx.font = `500 32px ${FONT_MONO}`;
+    ctx.font = `500 32px ${FONT_LABEL}`;
     ctx.fillStyle = theme.accent;
     ctx.fillText(`${number} / ${total}`, PAD_X + 34, PAD_TOP);
 
@@ -75,13 +75,13 @@ function measureFooter(ctx, project) {
     const stackMaxWidth = maxWidth - 270;
 
     let stackSize = 30;
-    ctx.font = `500 ${stackSize}px ${FONT_MONO}`;
+    ctx.font = `500 ${stackSize}px ${FONT_LABEL}`;
     if (ctx.measureText(project.stack).width > stackMaxWidth) {
-        stackSize = 24;
-        ctx.font = `500 ${stackSize}px ${FONT_MONO}`;
+        stackSize = 25;
+        ctx.font = `500 ${stackSize}px ${FONT_LABEL}`;
     }
     if (ctx.measureText(project.stack).width > stackMaxWidth) {
-        stackSize = 21;
+        stackSize = 22;
     }
     const stackY = CARD_H - PAD_BOTTOM - Math.max(stackSize, 26) - 2;
 
@@ -125,14 +125,14 @@ function drawFooter(ctx, theme, project, footer) {
         y += footer.lineHeight;
     }
 
-    ctx.font = `500 ${footer.stackSize}px ${FONT_MONO}`;
+    ctx.font = `500 ${footer.stackSize}px ${FONT_LABEL}`;
     ctx.fillStyle = theme.stack;
     ctx.fillText(project.stack, PAD_X, footer.stackY);
 
-    // Subtle right-aligned "VIEW DETAIL" action pill on the card footer row.
-    const pillLabel = 'VIEW DETAIL';
+    // Subtle right-aligned "View Detail" action pill on the card footer row.
+    const pillLabel = 'View Detail';
     ctx.save();
-    ctx.font = `500 22px ${FONT_MONO}`;
+    ctx.font = `600 23px ${FONT_LABEL}`;
     const pillTextW = ctx.measureText(pillLabel).width;
     const pillPadX = 22;
     const pillW = pillTextW + pillPadX * 2;
@@ -233,7 +233,7 @@ const MOTIFS = {
 
     bars(ctx, theme, number) {
         ctx.font = `600 240px ${FONT_HEADLINE}`;
-        ctx.fillStyle = 'rgba(246, 251, 242, 0.12)';
+        ctx.fillStyle = 'rgba(241, 245, 249, 0.14)';
         ctx.fillText(number, PAD_X - 6, 175);
 
         const heights = [64, 118, 88, 168, 134, 210];
@@ -242,7 +242,7 @@ const MOTIFS = {
         const baseY = 408;
         const startX = CARD_W - PAD_X - (heights.length * barW + (heights.length - 1) * gap);
         heights.forEach((h, i) => {
-            ctx.fillStyle = i === heights.length - 1 ? theme.accent : 'rgba(246, 251, 242, 0.24)';
+            ctx.fillStyle = i === heights.length - 1 ? theme.accent : 'rgba(241, 245, 249, 0.24)';
             ctx.fillRect(startX + i * (barW + gap), baseY - h, barW, h);
         });
     },
@@ -296,7 +296,7 @@ const MOTIFS = {
 
         ctx.fillStyle = theme.badgeInk;
         ctx.textAlign = 'center';
-        ctx.font = `500 54px ${FONT_MONO}`;
+        ctx.font = `500 54px ${FONT_LABEL}`;
         ctx.fillText('No', bx + bw / 2, by + 34);
         ctx.font = `600 132px ${FONT_HEADLINE}`;
         ctx.fillText(number, bx + bw / 2, by + 98);
@@ -312,13 +312,15 @@ const MOTIFS = {
         for (let i = 0; i < count; i++) {
             const amp = Math.sin((i / (count - 1)) * Math.PI) * (0.45 + 0.55 * Math.abs(Math.cos(i * 0.72)));
             const barH = Math.max(22, amp * 210);
-            ctx.fillStyle = i % 4 === 0 ? theme.accent : 'rgba(246, 251, 242, 0.34)';
+            ctx.fillStyle = i % 4 === 0 ? theme.accent : theme.rule;
             ctx.fillRect(startX + i * (barW + gap), midY - barH / 2, barW, barH);
         }
 
         ctx.font = `600 230px ${FONT_HEADLINE}`;
-        ctx.fillStyle = 'rgba(246, 251, 242, 0.14)';
+        ctx.fillStyle = theme.accent;
+        ctx.globalAlpha = 0.22;
         ctx.fillText(number, PAD_X - 6, 175);
+        ctx.globalAlpha = 1;
     },
 };
 
